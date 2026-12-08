@@ -1,11 +1,11 @@
-import { getDifficulty } from '../features/difficulty.js';
-import { finishGame } from '../features/session.js';
-import { createCountdown } from '../ui/countdown.js';
-import { createFlipCard } from '../ui/flip-card.js';
-import { renderResults } from '../ui/results.js';
-import { sfx } from '../ui/sound.js';
-import { navigate } from '../core/router.js';
-import { MEMORY_THEMES, buildDeck } from '../data/memory-themes.js';
+import { getDifficulty } from "../features/difficulty.js";
+import { finishGame } from "../features/session.js";
+import { createCountdown } from "../ui/countdown.js";
+import { createFlipCard } from "../ui/flip-card.js";
+import { renderResults } from "../ui/results.js";
+import { sfx } from "../ui/sound.js";
+import { navigate } from "../core/router.js";
+import { MEMORY_THEMES, buildDeck } from "../data/memory-themes.js";
 
 /** Board side per phase: 2x2, then 4x4, 6x6 and finally 8x8. */
 const PHASES = [2, 4, 6, 8];
@@ -14,19 +14,19 @@ const TOTAL_PAIRS = PHASES.reduce((sum, side) => sum + (side * side) / 2, 0);
 export function mountMemory(stage, game) {
   let activeCountdown = null;
   let activeTimers = [];
-  stage.innerHTML = '';
+  stage.innerHTML = "";
 
-  const toolbar = document.createElement('div');
-  toolbar.className = 'memory-themes';
+  const toolbar = document.createElement("div");
+  toolbar.className = "memory-themes";
   toolbar.innerHTML = `<h2>Elige un tema</h2>`;
   stage.append(toolbar);
 
   for (const theme of MEMORY_THEMES) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'btn btn--secondary';
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "btn btn--secondary";
     button.textContent = theme.name;
-    button.addEventListener('click', () => start(theme));
+    button.addEventListener("click", () => start(theme));
     toolbar.append(button);
   }
 
@@ -44,16 +44,16 @@ export function mountMemory(stage, game) {
     let phaseHeader = null;
     let grid = null;
 
-    stage.innerHTML = '';
+    stage.innerHTML = "";
 
     const countdown = createCountdown({ seconds: time, onFinish: () => end(false) });
-    const countdownRow = document.createElement('div');
-    countdownRow.className = 'countdown-row';
+    const countdownRow = document.createElement("div");
+    countdownRow.className = "countdown-row";
     countdownRow.append(countdown.el);
     stage.append(countdownRow);
 
-    const header = document.createElement('div');
-    header.className = 'memory-toolbar';
+    const header = document.createElement("div");
+    header.className = "memory-toolbar";
     header.innerHTML = `
       <h2>Tema: ${theme.name}</h2>
       <p class="memory-toolbar__stat" data-stat="phase"></p>
@@ -62,8 +62,8 @@ export function mountMemory(stage, game) {
     stage.append(header);
     phaseHeader = header.querySelector('[data-stat="phase"]');
 
-    grid = document.createElement('ul');
-    grid.className = 'memory-grid';
+    grid = document.createElement("ul");
+    grid.className = "memory-grid";
     stage.append(grid);
 
     setupPhase();
@@ -76,17 +76,17 @@ export function mountMemory(stage, game) {
       lockBoard = false;
       deck = buildDeck(theme, phasePairs);
 
-      grid.innerHTML = '';
-      grid.style.setProperty('--cols', side);
+      grid.innerHTML = "";
+      grid.style.setProperty("--cols", side);
       phaseHeader.textContent = `Fase ${phaseIndex + 1}/${PHASES.length} · ${side}×${side}`;
       updateStats();
 
       for (const card of deck) {
-        const item = document.createElement('li');
+        const item = document.createElement("li");
         const flipCard = createFlipCard({
           frontHtml: '<span class="memory-card__cover" aria-hidden="true">?</span>',
           backHtml: `<img class="memory-card__img" src="${card.src}" alt="${card.alt}" loading="eager" referrerpolicy="no-referrer" decoding="async">`,
-          className: 'memory-card',
+          className: "memory-card",
           onToggle: (isFlipped) => handleFlip(flipCard, card, isFlipped),
         });
         item.append(flipCard);
@@ -115,8 +115,8 @@ export function mountMemory(stage, game) {
         if (first.card.src === second.card.src && first.cardEl !== second.cardEl) {
           first.cardEl.disabled = true;
           second.cardEl.disabled = true;
-          first.cardEl.classList.add('is-matched');
-          second.cardEl.classList.add('is-matched');
+          first.cardEl.classList.add("is-matched");
+          second.cardEl.classList.add("is-matched");
           phaseMatched += 1;
           totalMatched += 1;
           flipped = [];
@@ -125,13 +125,15 @@ export function mountMemory(stage, game) {
           if (phaseMatched === phasePairs) completePhase();
         } else {
           lockBoard = true;
-          timers.push(setTimeout(() => {
-            unflip(first.cardEl);
-            unflip(second.cardEl);
-            flipped = [];
-            lockBoard = false;
-            sfx.wrong();
-          }, 750));
+          timers.push(
+            setTimeout(() => {
+              unflip(first.cardEl);
+              unflip(second.cardEl);
+              flipped = [];
+              lockBoard = false;
+              sfx.wrong();
+            }, 750)
+          );
         }
       }
     }
@@ -143,19 +145,22 @@ export function mountMemory(stage, game) {
       }
       phaseIndex += 1;
       lockBoard = true;
-      timers.push(setTimeout(() => {
-        sfx.badge();
-        setupPhase();
-      }, 650));
+      timers.push(
+        setTimeout(() => {
+          sfx.badge();
+          setupPhase();
+        }, 650)
+      );
     }
 
     function unflip(cardEl) {
-      cardEl.classList.remove('is-flipped');
-      cardEl.setAttribute('aria-pressed', 'false');
+      cardEl.classList.remove("is-flipped");
+      cardEl.setAttribute("aria-pressed", "false");
     }
 
     function updateStats() {
-      header.querySelector('[data-stat="pairs"]').textContent = `Parejas: ${phaseMatched}/${phasePairs}`;
+      header.querySelector('[data-stat="pairs"]').textContent =
+        `Parejas: ${phaseMatched}/${phasePairs}`;
       header.querySelector('[data-stat="moves"]').textContent = `Movimientos: ${moves}`;
     }
 
@@ -175,17 +180,23 @@ export function mountMemory(stage, game) {
         timeLeftPct: remainingPct,
       });
 
-      renderResults(stage, game, {
-        score,
-        won,
-        newBest: result.isBest,
-        rows: [
-          { label: 'Parejas', value: `${totalMatched}/${TOTAL_PAIRS}` },
-          { label: 'Fase alcanzada', value: phaseIndex + 1 },
-          { label: 'Movimientos', value: moves },
-          { label: 'Dificultad', value: getDifficulty().label },
-        ],
-      }, result.unlocked, { onReplay: () => navigate(`/game/${game.id}`) });
+      renderResults(
+        stage,
+        game,
+        {
+          score,
+          won,
+          newBest: result.isBest,
+          rows: [
+            { label: "Parejas", value: `${totalMatched}/${TOTAL_PAIRS}` },
+            { label: "Fase alcanzada", value: phaseIndex + 1 },
+            { label: "Movimientos", value: moves },
+            { label: "Dificultad", value: getDifficulty().label },
+          ],
+        },
+        result.unlocked,
+        { onReplay: () => navigate(`/game/${game.id}`) }
+      );
     }
 
     countdown.start();
@@ -197,7 +208,7 @@ export function mountMemory(stage, game) {
     destroy() {
       activeCountdown?.stop();
       activeTimers.forEach(clearTimeout);
-      stage.innerHTML = '';
+      stage.innerHTML = "";
     },
   };
 }

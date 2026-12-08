@@ -59,6 +59,7 @@ p {
 main {
   width: min(70rem, 100%);
   margin-inline: auto;
+
   /* Top padding leaves room for the floating menu button. */
   padding: var(--space-7) var(--space-4) var(--space-7);
   flex: 1;
@@ -138,17 +139,17 @@ main:focus {
 
 .nav-toggle__bars::before,
 .nav-toggle__bars::after {
-  content: '';
+  content: "";
   position: absolute;
   inset-inline: 0;
   height: 0.125rem;
   border-radius: 0.0625rem;
-  background-color: currentColor;
+  background-color: currentcolor;
 }
 
 .nav-toggle__bars::before {
   top: 0;
-  box-shadow: 0 0.3125rem 0 currentColor;
+  box-shadow: 0 0.3125rem 0 currentcolor;
 }
 
 .nav-toggle__bars::after {
@@ -270,7 +271,7 @@ main:focus {
   color: var(--clr-violet);
 }
 
-.nav-list a[aria-current='page'] {
+.nav-list a[aria-current="page"] {
   background-color: var(--clr-violet);
   color: #fff;
 }
@@ -298,14 +299,14 @@ main:focus {
   margin-top: var(--space-4);
 }
 
-:root[data-theme='dark'] .nav-toggle,
-:root[data-theme='dark'] .nav-drawer__close,
-:root[data-theme='dark'] .nav-list a:hover {
+:root[data-theme="dark"] .nav-toggle,
+:root[data-theme="dark"] .nav-drawer__close,
+:root[data-theme="dark"] .nav-list a:hover {
   color: #cfc9ff;
 }
 
-:root[data-theme='dark'] .nav-toggle,
-:root[data-theme='dark'] .nav-drawer__close {
+:root[data-theme="dark"] .nav-toggle,
+:root[data-theme="dark"] .nav-drawer__close {
   border-color: #cfc9ff;
 }
 
@@ -356,6 +357,7 @@ main:focus {
     transition-duration: 0.15s !important;
     scroll-behavior: auto !important;
   }
+
   .flip-card__inner {
     transition: none !important;
   }

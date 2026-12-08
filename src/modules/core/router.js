@@ -3,17 +3,17 @@ let outlet = null;
 let cleanup = null;
 
 export function registerRoute(pattern, handler) {
-  const segments = pattern.split('/').filter(Boolean);
+  const segments = pattern.split("/").filter(Boolean);
   routes.push({ segments, handler });
 }
 
 function matchRoute(path) {
-  const segments = path.split('/').filter(Boolean);
+  const segments = path.split("/").filter(Boolean);
   for (const route of routes) {
     if (route.segments.length !== segments.length) continue;
     const params = {};
     const matched = route.segments.every((seg, i) => {
-      if (seg.startsWith(':')) {
+      if (seg.startsWith(":")) {
         params[seg.slice(1)] = decodeURIComponent(segments[i]);
         return true;
       }
@@ -28,7 +28,7 @@ let firstRender = true;
 
 function render() {
   if (!outlet) return;
-  const canTransition = !firstRender && typeof document.startViewTransition === 'function';
+  const canTransition = !firstRender && typeof document.startViewTransition === "function";
   firstRender = false;
   // Animate route changes with the View Transitions API when available.
   if (canTransition) {
@@ -39,14 +39,14 @@ function render() {
 }
 
 function renderNow() {
-  if (typeof cleanup === 'function') cleanup();
+  if (typeof cleanup === "function") cleanup();
   cleanup = null;
-  outlet.className = '';
+  outlet.className = "";
 
-  const path = location.hash.slice(1) || '/';
+  const path = location.hash.slice(1) || "/";
   const match = matchRoute(path);
 
-  outlet.innerHTML = '';
+  outlet.innerHTML = "";
   if (match) {
     cleanup = match.handler(outlet, match.params);
   } else {
@@ -59,26 +59,26 @@ function renderNow() {
   }
 
   updateActiveNav(path);
-  const heading = outlet.querySelector('h1, h2');
+  const heading = outlet.querySelector("h1, h2");
   if (heading) {
-    heading.setAttribute('tabindex', '-1');
+    heading.setAttribute("tabindex", "-1");
     heading.focus({ preventScroll: false });
   }
 }
 
 function updateActiveNav(path) {
-  const links = document.querySelectorAll('[data-nav]');
+  const links = document.querySelectorAll("[data-nav]");
   for (const link of links) {
     const target = link.dataset.nav;
-    const isActive = target === '/' ? path === '/' : path.startsWith(target);
-    if (isActive) link.setAttribute('aria-current', 'page');
-    else link.removeAttribute('aria-current');
+    const isActive = target === "/" ? path === "/" : path.startsWith(target);
+    if (isActive) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
   }
 }
 
 export function initRouter(element) {
   outlet = element;
-  window.addEventListener('hashchange', render);
+  window.addEventListener("hashchange", render);
   render();
 }
 

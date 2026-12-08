@@ -1,8 +1,8 @@
-import { getDifficulty } from '../features/difficulty.js';
-import { finishGame } from '../features/session.js';
-import { renderResults } from '../ui/results.js';
-import { sfx } from '../ui/sound.js';
-import { navigate } from '../core/router.js';
+import { getDifficulty } from "../features/difficulty.js";
+import { finishGame } from "../features/session.js";
+import { renderResults } from "../ui/results.js";
+import { sfx } from "../ui/sound.js";
+import { navigate } from "../core/router.js";
 
 const SIZE = 8;
 const SHIPS = [4, 3, 3, 2, 2];
@@ -18,10 +18,10 @@ export function mountBattleship(stage, game) {
   let playerTurn = true;
   let finished = false;
 
-  stage.innerHTML = '';
+  stage.innerHTML = "";
 
-  const panel = document.createElement('div');
-  panel.className = 'battleship';
+  const panel = document.createElement("div");
+  panel.className = "battleship";
   panel.innerHTML = `
     <div class="memory-toolbar">
       <h2>Hundir la flota</h2>
@@ -41,11 +41,11 @@ export function mountBattleship(stage, game) {
     <p class="battleship__status" data-status aria-live="polite"></p>`;
   stage.append(panel);
 
-  const ownGrid = panel.querySelector('[data-own]');
-  const enemyGrid = panel.querySelector('[data-enemy]');
+  const ownGrid = panel.querySelector("[data-own]");
+  const enemyGrid = panel.querySelector("[data-enemy]");
   const turnEl = panel.querySelector('[data-stat="turn"]');
   const hitsEl = panel.querySelector('[data-stat="hits"]');
-  const statusEl = panel.querySelector('[data-status]');
+  const statusEl = panel.querySelector("[data-status]");
 
   newGame();
 
@@ -60,7 +60,7 @@ export function mountBattleship(stage, game) {
     finished = false;
     renderBoards();
     updateStatus();
-    statusEl.textContent = '';
+    statusEl.textContent = "";
   }
 
   function emptyGrid() {
@@ -76,7 +76,8 @@ export function mountBattleship(stage, game) {
         const row = Math.floor(Math.random() * (SIZE - (horizontal ? 1 : size)));
         const col = Math.floor(Math.random() * (SIZE - (horizontal ? size : 1)));
         const coords = [];
-        for (let i = 0; i < size; i++) coords.push([row + (horizontal ? 0 : i), col + (horizontal ? i : 0)]);
+        for (let i = 0; i < size; i++)
+          coords.push([row + (horizontal ? 0 : i), col + (horizontal ? i : 0)]);
         if (coords.some(([r, c]) => board[r][c] !== null)) continue;
         coords.forEach(([r, c]) => (board[r][c] = shipId));
         placed = true;
@@ -86,26 +87,26 @@ export function mountBattleship(stage, game) {
   }
 
   function renderBoards() {
-    ownGrid.innerHTML = '';
-    enemyGrid.innerHTML = '';
+    ownGrid.innerHTML = "";
+    enemyGrid.innerHTML = "";
     for (let row = 0; row < SIZE; row++) {
       for (let col = 0; col < SIZE; col++) {
-        const own = document.createElement('span');
-        own.className = 'battleship__cell';
-        own.setAttribute('role', 'gridcell');
-        if (playerBoard[row][col] !== null) own.classList.add('battleship__cell--ship');
-        if (enemyShots[row][col]) own.classList.add('battleship__cell--shot');
-        own.setAttribute('aria-label', `Tu casilla fila ${row + 1}, columna ${col + 1}`);
+        const own = document.createElement("span");
+        own.className = "battleship__cell";
+        own.setAttribute("role", "gridcell");
+        if (playerBoard[row][col] !== null) own.classList.add("battleship__cell--ship");
+        if (enemyShots[row][col]) own.classList.add("battleship__cell--shot");
+        own.setAttribute("aria-label", `Tu casilla fila ${row + 1}, columna ${col + 1}`);
         ownGrid.append(own);
 
-        const enemy = document.createElement('button');
-        enemy.type = 'button';
-        enemy.className = 'battleship__cell battleship__cell--target';
-        enemy.setAttribute('role', 'gridcell');
+        const enemy = document.createElement("button");
+        enemy.type = "button";
+        enemy.className = "battleship__cell battleship__cell--target";
+        enemy.setAttribute("role", "gridcell");
         enemy.dataset.row = String(row);
         enemy.dataset.col = String(col);
-        enemy.setAttribute('aria-label', `Disparar fila ${row + 1}, columna ${col + 1}`);
-        enemy.addEventListener('click', () => playerShoot(row, col));
+        enemy.setAttribute("aria-label", `Disparar fila ${row + 1}, columna ${col + 1}`);
+        enemy.addEventListener("click", () => playerShoot(row, col));
         enemyGrid.append(enemy);
       }
     }
@@ -119,13 +120,21 @@ export function mountBattleship(stage, game) {
       for (let col = 0; col < SIZE; col++) {
         const index = row * SIZE + col;
         const own = ownCells[index];
-        own.classList.toggle('battleship__cell--hit', enemyShots[row][col] && playerBoard[row][col] !== null);
-        own.classList.toggle('battleship__cell--miss', enemyShots[row][col] && playerBoard[row][col] === null);
+        own.classList.toggle(
+          "battleship__cell--hit",
+          enemyShots[row][col] && playerBoard[row][col] !== null
+        );
+        own.classList.toggle(
+          "battleship__cell--miss",
+          enemyShots[row][col] && playerBoard[row][col] === null
+        );
 
         const enemy = enemyCells[index];
         if (playerShots[row][col]) {
           enemy.disabled = true;
-          enemy.classList.add(enemyBoard[row][col] !== null ? 'battleship__cell--hit' : 'battleship__cell--miss');
+          enemy.classList.add(
+            enemyBoard[row][col] !== null ? "battleship__cell--hit" : "battleship__cell--miss"
+          );
         }
       }
     }
@@ -175,7 +184,7 @@ export function mountBattleship(stage, game) {
   }
 
   function updateStatus() {
-    turnEl.textContent = playerTurn ? 'Tu turno: dispara' : 'Turno del rival…';
+    turnEl.textContent = playerTurn ? "Tu turno: dispara" : "Turno del rival…";
     hitsEl.textContent = `Impactos: ${playerHits}/${SHIP_CELLS}`;
   }
 
@@ -183,7 +192,9 @@ export function mountBattleship(stage, game) {
     if (finished) return;
     finished = true;
     const score = won ? 500 + (SHIP_CELLS - enemyHits) * 100 : playerHits * 20;
-    statusEl.textContent = won ? '🎉 ¡Has hundido la flota enemiga!' : '💥 Tu flota ha sido hundida.';
+    statusEl.textContent = won
+      ? "🎉 ¡Has hundido la flota enemiga!"
+      : "💥 Tu flota ha sido hundida.";
 
     const result = finishGame(game.id, {
       score,
@@ -191,15 +202,21 @@ export function mountBattleship(stage, game) {
       timeLeftPct: won ? (SHIP_CELLS - enemyHits) / SHIP_CELLS : 0,
     });
 
-    renderResults(stage, game, {
-      score,
-      won,
-      newBest: result.isBest,
-      rows: [
-        { label: 'Impactos', value: `${playerHits}/${SHIP_CELLS}` },
-        { label: 'Dificultad', value: getDifficulty().label },
-      ],
-    }, result.unlocked, { onReplay: () => navigate(`/game/${game.id}`) });
+    renderResults(
+      stage,
+      game,
+      {
+        score,
+        won,
+        newBest: result.isBest,
+        rows: [
+          { label: "Impactos", value: `${playerHits}/${SHIP_CELLS}` },
+          { label: "Dificultad", value: getDifficulty().label },
+        ],
+      },
+      result.unlocked,
+      { onReplay: () => navigate(`/game/${game.id}`) }
+    );
   }
 
   return { destroy() {} };

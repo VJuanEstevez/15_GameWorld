@@ -1,8 +1,8 @@
-import { getDifficulty } from '../features/difficulty.js';
-import { finishGame } from '../features/session.js';
-import { renderResults } from '../ui/results.js';
-import { sfx } from '../ui/sound.js';
-import { navigate } from '../core/router.js';
+import { getDifficulty } from "../features/difficulty.js";
+import { finishGame } from "../features/session.js";
+import { renderResults } from "../ui/results.js";
+import { sfx } from "../ui/sound.js";
+import { navigate } from "../core/router.js";
 
 const WIDTH = 480;
 const HEIGHT = 360;
@@ -13,17 +13,17 @@ const BRICK_COLS = 8;
 const BRICK_ROWS = 4;
 const LIVES_START = 3;
 
-const BRICK_COLORS = ['#ff5e5b', '#ffb400', '#00b8a9', '#6c5ce7', '#e84a8a'];
+const BRICK_COLORS = ["#ff5e5b", "#ffb400", "#00b8a9", "#6c5ce7", "#e84a8a"];
 
 export function mountArkanoid(stage, game) {
-  const canvas = document.createElement('canvas');
+  const canvas = document.createElement("canvas");
   canvas.width = WIDTH;
   canvas.height = HEIGHT;
-  canvas.className = 'arcade-canvas arcade-canvas--dark';
-  canvas.style.setProperty('--canvas-ratio', String(WIDTH / HEIGHT));
-  canvas.setAttribute('role', 'img');
-  canvas.setAttribute('aria-label', 'Partida de Arkanoid en curso');
-  const context = canvas.getContext('2d');
+  canvas.className = "arcade-canvas arcade-canvas--dark";
+  canvas.style.setProperty("--canvas-ratio", String(WIDTH / HEIGHT));
+  canvas.setAttribute("role", "img");
+  canvas.setAttribute("aria-label", "Partida de Arkanoid en curso");
+  const context = canvas.getContext("2d");
 
   let paddleX = WIDTH / 2 - PADDLE_WIDTH / 2;
   let ball = { x: WIDTH / 2, y: HEIGHT - 40, vx: 0, vy: 0 };
@@ -49,12 +49,12 @@ export function mountArkanoid(stage, game) {
       <button type="button" class="btn btn--secondary" data-action="pause">Pausa</button>
     </div>`;
 
-  const canvasWrap = stage.querySelector('[data-canvas-wrap]');
+  const canvasWrap = stage.querySelector("[data-canvas-wrap]");
   canvasWrap.append(canvas);
-  const pauseOverlay = document.createElement('div');
-  pauseOverlay.className = 'arcade-pause-overlay';
-  pauseOverlay.setAttribute('aria-hidden', 'true');
-  pauseOverlay.innerHTML = '<span>Pausa</span>';
+  const pauseOverlay = document.createElement("div");
+  pauseOverlay.className = "arcade-pause-overlay";
+  pauseOverlay.setAttribute("aria-hidden", "true");
+  pauseOverlay.innerHTML = "<span>Pausa</span>";
   pauseOverlay.hidden = true;
   canvasWrap.append(pauseOverlay);
   const pauseButton = stage.querySelector('[data-action="pause"]');
@@ -89,32 +89,40 @@ export function mountArkanoid(stage, game) {
   }
 
   keyDownHandler = (event) => {
-    if (['ArrowLeft', 'ArrowRight', ' '].includes(event.key)) event.preventDefault();
+    if (["ArrowLeft", "ArrowRight", " "].includes(event.key)) event.preventDefault();
     keys.add(event.key);
-    if (!event.repeat && event.key.toLowerCase() === 'p') togglePause();
+    if (!event.repeat && event.key.toLowerCase() === "p") togglePause();
   };
   keyUpHandler = (event) => keys.delete(event.key);
-  window.addEventListener('keydown', keyDownHandler);
-  window.addEventListener('keyup', keyUpHandler);
+  window.addEventListener("keydown", keyDownHandler);
+  window.addEventListener("keyup", keyUpHandler);
 
-  startHold('[data-action="left"]', () => keys.add('ArrowLeft'), () => keys.delete('ArrowLeft'));
-  startHold('[data-action="right"]', () => keys.add('ArrowRight'), () => keys.delete('ArrowRight'));
-  pauseButton.addEventListener('click', togglePause);
+  startHold(
+    '[data-action="left"]',
+    () => keys.add("ArrowLeft"),
+    () => keys.delete("ArrowLeft")
+  );
+  startHold(
+    '[data-action="right"]',
+    () => keys.add("ArrowRight"),
+    () => keys.delete("ArrowRight")
+  );
+  pauseButton.addEventListener("click", togglePause);
 
   function startHold(selector, onPress, onRelease) {
     const button = stage.querySelector(selector);
-    button.addEventListener('pointerdown', (event) => {
+    button.addEventListener("pointerdown", (event) => {
       event.preventDefault();
       running && onPress();
     });
-    button.addEventListener('pointerup', onRelease);
-    button.addEventListener('pointerleave', onRelease);
+    button.addEventListener("pointerup", onRelease);
+    button.addEventListener("pointerleave", onRelease);
   }
 
   function togglePause() {
     if (finished) return;
     running = !running;
-    pauseButton.textContent = running ? 'Pausa' : 'Reanudar';
+    pauseButton.textContent = running ? "Pausa" : "Reanudar";
     pauseOverlay.hidden = running;
     if (running) {
       lastTime = performance.now();
@@ -125,20 +133,37 @@ export function mountArkanoid(stage, game) {
   }
 
   function intersects(a, b) {
-    return a.x - BALL_RADIUS < b.x + b.width && a.x + BALL_RADIUS > b.x && a.y - BALL_RADIUS < b.y + b.height && a.y + BALL_RADIUS > b.y;
+    return (
+      a.x - BALL_RADIUS < b.x + b.width &&
+      a.x + BALL_RADIUS > b.x &&
+      a.y - BALL_RADIUS < b.y + b.height &&
+      a.y + BALL_RADIUS > b.y
+    );
   }
 
   function update(delta) {
     const paddleSpeed = 0.5 * delta;
-    if (keys.has('ArrowLeft')) paddleX = Math.max(0, paddleX - paddleSpeed);
-    if (keys.has('ArrowRight')) paddleX = Math.min(WIDTH - PADDLE_WIDTH, paddleX + paddleSpeed);
+    if (keys.has("ArrowLeft")) paddleX = Math.max(0, paddleX - paddleSpeed);
+    if (keys.has("ArrowRight")) paddleX = Math.min(WIDTH - PADDLE_WIDTH, paddleX + paddleSpeed);
 
     ball.x += ball.vx * delta;
     ball.y += ball.vy * delta;
 
-    if (ball.x - BALL_RADIUS < 0) { ball.x = BALL_RADIUS; ball.vx *= -1; sfx.flip(); }
-    if (ball.x + BALL_RADIUS > WIDTH) { ball.x = WIDTH - BALL_RADIUS; ball.vx *= -1; sfx.flip(); }
-    if (ball.y - BALL_RADIUS < 0) { ball.y = BALL_RADIUS; ball.vy *= -1; sfx.flip(); }
+    if (ball.x - BALL_RADIUS < 0) {
+      ball.x = BALL_RADIUS;
+      ball.vx *= -1;
+      sfx.flip();
+    }
+    if (ball.x + BALL_RADIUS > WIDTH) {
+      ball.x = WIDTH - BALL_RADIUS;
+      ball.vx *= -1;
+      sfx.flip();
+    }
+    if (ball.y - BALL_RADIUS < 0) {
+      ball.y = BALL_RADIUS;
+      ball.vy *= -1;
+      sfx.flip();
+    }
 
     // Paddle
     const paddle = { x: paddleX, y: HEIGHT - 24, width: PADDLE_WIDTH, height: PADDLE_HEIGHT };
@@ -158,8 +183,14 @@ export function mountArkanoid(stage, game) {
         score += 10 * level;
         sfx.correct();
         // Bounce on the axis with the smallest overlap.
-        const overlapX = Math.min(Math.abs(ball.x + BALL_RADIUS - brick.x), Math.abs(brick.x + brick.width - (ball.x - BALL_RADIUS)));
-        const overlapY = Math.min(Math.abs(ball.y + BALL_RADIUS - brick.y), Math.abs(brick.y + brick.height - (ball.y - BALL_RADIUS)));
+        const overlapX = Math.min(
+          Math.abs(ball.x + BALL_RADIUS - brick.x),
+          Math.abs(brick.x + brick.width - (ball.x - BALL_RADIUS))
+        );
+        const overlapY = Math.min(
+          Math.abs(ball.y + BALL_RADIUS - brick.y),
+          Math.abs(brick.y + brick.height - (ball.y - BALL_RADIUS))
+        );
         if (overlapX < overlapY) ball.vx *= -1;
         else ball.vy *= -1;
         break;
@@ -185,7 +216,7 @@ export function mountArkanoid(stage, game) {
   }
 
   function draw() {
-    context.fillStyle = '#1c1c2e';
+    context.fillStyle = "#1c1c2e";
     context.fillRect(0, 0, WIDTH, HEIGHT);
 
     for (const brick of bricks) {
@@ -194,16 +225,16 @@ export function mountArkanoid(stage, game) {
       context.fillRect(brick.x, brick.y, brick.width, brick.height);
     }
 
-    context.fillStyle = '#4cb9ff';
+    context.fillStyle = "#4cb9ff";
     context.fillRect(paddleX, HEIGHT - 24, PADDLE_WIDTH, PADDLE_HEIGHT);
 
     context.beginPath();
     context.arc(ball.x, ball.y, BALL_RADIUS, 0, Math.PI * 2);
-    context.fillStyle = '#ffffff';
+    context.fillStyle = "#ffffff";
     context.fill();
 
-    context.fillStyle = '#ffffff';
-    context.font = 'bold 16px sans-serif';
+    context.fillStyle = "#ffffff";
+    context.font = "bold 16px sans-serif";
     context.fillText(`${score}`, 12, 22);
     context.fillText(`❤️ ${lives}`, WIDTH - 60, 22);
   }
@@ -233,15 +264,21 @@ export function mountArkanoid(stage, game) {
       timeLeftPct: won ? Math.min(1, level / 5) : 0,
     });
 
-    renderResults(stage, game, {
-      score,
-      won,
-      newBest: result.isBest,
-      rows: [
-        { label: 'Nivel', value: level },
-        { label: 'Dificultad', value: getDifficulty().label },
-      ],
-    }, result.unlocked, { onReplay: () => navigate(`/game/${game.id}`) });
+    renderResults(
+      stage,
+      game,
+      {
+        score,
+        won,
+        newBest: result.isBest,
+        rows: [
+          { label: "Nivel", value: level },
+          { label: "Dificultad", value: getDifficulty().label },
+        ],
+      },
+      result.unlocked,
+      { onReplay: () => navigate(`/game/${game.id}`) }
+    );
   }
 
   spawnBricks();
@@ -256,8 +293,8 @@ export function mountArkanoid(stage, game) {
       running = false;
       finished = true;
       cancelAnimationFrame(animationId);
-      window.removeEventListener('keydown', keyDownHandler);
-      window.removeEventListener('keyup', keyUpHandler);
+      window.removeEventListener("keydown", keyDownHandler);
+      window.removeEventListener("keyup", keyUpHandler);
     },
   };
 }

@@ -1,10 +1,10 @@
-import { getDifficulty } from '../features/difficulty.js';
-import { finishGame } from '../features/session.js';
-import { createCountdown } from '../ui/countdown.js';
-import { renderResults } from '../ui/results.js';
-import { sfx } from '../ui/sound.js';
-import { navigate } from '../core/router.js';
-import { shuffle } from '../core/utils.js';
+import { getDifficulty } from "../features/difficulty.js";
+import { finishGame } from "../features/session.js";
+import { createCountdown } from "../ui/countdown.js";
+import { renderResults } from "../ui/results.js";
+import { sfx } from "../ui/sound.js";
+import { navigate } from "../core/router.js";
+import { shuffle } from "../core/utils.js";
 
 const TILE_W = 2.6;
 const TILE_H = 3.4;
@@ -17,7 +17,28 @@ const LAYERS = [
   { cols: 4, rows: 2, offsetX: 2, offsetY: 2 },
 ];
 
-const SYMBOLS = ['🐉', '🏮', '🌸', '🎋', '🐼', '🍜', '🦊', '🌙', '⭐', '🍵', '🎏', '🦋', '🐢', '🌺', '🎐', '🧧', '🐦', '🍊', '🗻', '🪷'];
+const SYMBOLS = [
+  "🐉",
+  "🏮",
+  "🌸",
+  "🎋",
+  "🐼",
+  "🍜",
+  "🦊",
+  "🌙",
+  "⭐",
+  "🍵",
+  "🎏",
+  "🦋",
+  "🐢",
+  "🌺",
+  "🎐",
+  "🧧",
+  "🐦",
+  "🍊",
+  "🗻",
+  "🪷",
+];
 
 export function mountMahjong(stage, game) {
   const { time } = getDifficulty().quiz;
@@ -28,18 +49,18 @@ export function mountMahjong(stage, game) {
   let score = 0;
   let finished = false;
 
-  stage.innerHTML = '';
+  stage.innerHTML = "";
 
-  const countdownRow = document.createElement('div');
-  countdownRow.className = 'countdown-row';
+  const countdownRow = document.createElement("div");
+  countdownRow.className = "countdown-row";
   stage.append(countdownRow);
 
   const totalTime = Math.max(120, time * 12);
   const countdown = createCountdown({ seconds: totalTime, onFinish: () => end(false) });
   countdownRow.append(countdown.el);
 
-  const board = document.createElement('section');
-  board.className = 'mahjong';
+  const board = document.createElement("section");
+  board.className = "mahjong";
   board.innerHTML = `
     <div class="memory-toolbar">
       <h2>Mahjong</h2>
@@ -51,17 +72,17 @@ export function mountMahjong(stage, game) {
     <button type="button" class="btn btn--secondary mahjong__shuffle" data-shuffle hidden>Mezclar restantes</button>`;
   stage.append(board);
 
-  const boardEl = board.querySelector('[data-board]');
-  const statusEl = board.querySelector('[data-status]');
+  const boardEl = board.querySelector("[data-board]");
+  const statusEl = board.querySelector("[data-status]");
   const pairsEl = board.querySelector('[data-stat="pairs"]');
   const scoreEl = board.querySelector('[data-stat="score"]');
-  const shuffleButton = board.querySelector('[data-shuffle]');
+  const shuffleButton = board.querySelector("[data-shuffle]");
 
   buildBoard();
-  shuffleButton.addEventListener('click', () => {
+  shuffleButton.addEventListener("click", () => {
     reshuffle();
     shuffleButton.hidden = true;
-    statusEl.textContent = '';
+    statusEl.textContent = "";
   });
 
   function buildBoard() {
@@ -74,7 +95,7 @@ export function mountMahjong(stage, game) {
             x: col + spec.offsetX,
             y: row + spec.offsetY,
             layer,
-            symbol: '',
+            symbol: "",
             removed: false,
             el: null,
           });
@@ -103,18 +124,18 @@ export function mountMahjong(stage, game) {
     matchedPairs = 0;
     score = 0;
 
-    boardEl.innerHTML = '';
+    boardEl.innerHTML = "";
     tiles.forEach((tile, index) => {
       tile.symbol = finalSymbols[index];
-      const el = document.createElement('button');
-      el.type = 'button';
-      el.className = 'mahjong-tile';
+      const el = document.createElement("button");
+      el.type = "button";
+      el.className = "mahjong-tile";
       el.style.left = `${tile.x * TILE_W + tile.layer * LAYER_SHIFT}em`;
       el.style.top = `${tile.y * TILE_H - tile.layer * LAYER_LIFT}em`;
       el.style.zIndex = String(tile.layer * 100 + tile.y * 2);
       el.textContent = tile.symbol;
-      el.setAttribute('aria-label', `Ficha ${tile.symbol}`);
-      el.addEventListener('click', () => onTileClick(tile));
+      el.setAttribute("aria-label", `Ficha ${tile.symbol}`);
+      el.addEventListener("click", () => onTileClick(tile));
       tile.el = el;
       boardEl.append(el);
     });
@@ -125,11 +146,18 @@ export function mountMahjong(stage, game) {
   function isFree(tile) {
     const alive = tiles.filter((other) => !other.removed);
     const covered = alive.some(
-      (other) => other.layer === tile.layer + 1 && Math.abs(other.x - tile.x) < 1 && Math.abs(other.y - tile.y) < 1,
+      (other) =>
+        other.layer === tile.layer + 1 &&
+        Math.abs(other.x - tile.x) < 1 &&
+        Math.abs(other.y - tile.y) < 1
     );
     if (covered) return false;
-    const hasLeft = alive.some((other) => other.layer === tile.layer && other.y === tile.y && other.x === tile.x - 1);
-    const hasRight = alive.some((other) => other.layer === tile.layer && other.y === tile.y && other.x === tile.x + 1);
+    const hasLeft = alive.some(
+      (other) => other.layer === tile.layer && other.y === tile.y && other.x === tile.x - 1
+    );
+    const hasRight = alive.some(
+      (other) => other.layer === tile.layer && other.y === tile.y && other.x === tile.x + 1
+    );
     return !hasLeft || !hasRight;
   }
 
@@ -137,19 +165,19 @@ export function mountMahjong(stage, game) {
     if (finished || tile.removed) return;
     if (!isFree(tile)) {
       sfx.wrong();
-      statusEl.textContent = 'Esa ficha está bloqueada.';
+      statusEl.textContent = "Esa ficha está bloqueada.";
       return;
     }
 
     if (selected === tile) {
-      tile.el.classList.remove('mahjong-tile--selected');
+      tile.el.classList.remove("mahjong-tile--selected");
       selected = null;
       return;
     }
 
     if (!selected) {
       selected = tile;
-      tile.el.classList.add('mahjong-tile--selected');
+      tile.el.classList.add("mahjong-tile--selected");
       return;
     }
 
@@ -157,9 +185,9 @@ export function mountMahjong(stage, game) {
       removePair(selected, tile);
       selected = null;
     } else {
-      selected.el.classList.remove('mahjong-tile--selected');
+      selected.el.classList.remove("mahjong-tile--selected");
       selected = tile;
-      tile.el.classList.add('mahjong-tile--selected');
+      tile.el.classList.add("mahjong-tile--selected");
       sfx.wrong();
     }
   }
@@ -167,8 +195,8 @@ export function mountMahjong(stage, game) {
   function removePair(first, second) {
     first.removed = true;
     second.removed = true;
-    first.el.classList.add('mahjong-tile--removed');
-    second.el.classList.add('mahjong-tile--removed');
+    first.el.classList.add("mahjong-tile--removed");
+    second.el.classList.add("mahjong-tile--removed");
     matchedPairs += 1;
     score += 100;
     sfx.correct();
@@ -179,7 +207,7 @@ export function mountMahjong(stage, game) {
       return;
     }
     if (!hasAvailablePair()) {
-      statusEl.textContent = 'No quedan parejas libres. Puedes mezclar las fichas restantes.';
+      statusEl.textContent = "No quedan parejas libres. Puedes mezclar las fichas restantes.";
       shuffleButton.hidden = false;
     }
   }
@@ -200,13 +228,13 @@ export function mountMahjong(stage, game) {
     remaining.forEach((tile, index) => {
       tile.symbol = symbols[index];
       tile.el.textContent = tile.symbol;
-      tile.el.setAttribute('aria-label', `Ficha ${tile.symbol}`);
+      tile.el.setAttribute("aria-label", `Ficha ${tile.symbol}`);
     });
   }
 
   function updateStatus() {
     pairsEl.textContent = `Parejas: ${matchedPairs}/${totalPairs}`;
-    scoreEl.textContent = `Puntos: ${score.toLocaleString('es-ES')}`;
+    scoreEl.textContent = `Puntos: ${score.toLocaleString("es-ES")}`;
   }
 
   function end(won) {
@@ -222,15 +250,21 @@ export function mountMahjong(stage, game) {
       timeLeftPct: won ? remainingPct : 0,
     });
 
-    renderResults(stage, game, {
-      score: finalScore,
-      won,
-      newBest: result.isBest,
-      rows: [
-        { label: 'Parejas', value: `${matchedPairs}/${totalPairs}` },
-        { label: 'Dificultad', value: getDifficulty().label },
-      ],
-    }, result.unlocked, { onReplay: () => navigate(`/game/${game.id}`) });
+    renderResults(
+      stage,
+      game,
+      {
+        score: finalScore,
+        won,
+        newBest: result.isBest,
+        rows: [
+          { label: "Parejas", value: `${matchedPairs}/${totalPairs}` },
+          { label: "Dificultad", value: getDifficulty().label },
+        ],
+      },
+      result.unlocked,
+      { onReplay: () => navigate(`/game/${game.id}`) }
+    );
   }
 
   countdown.start();

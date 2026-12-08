@@ -1,8 +1,8 @@
-import { getDifficulty } from '../features/difficulty.js';
-import { finishGame } from '../features/session.js';
-import { renderResults } from '../ui/results.js';
-import { sfx } from '../ui/sound.js';
-import { navigate } from '../core/router.js';
+import { getDifficulty } from "../features/difficulty.js";
+import { finishGame } from "../features/session.js";
+import { renderResults } from "../ui/results.js";
+import { sfx } from "../ui/sound.js";
+import { navigate } from "../core/router.js";
 
 const SIZE = 9;
 const MINES_BY_DIFFICULTY = { easy: 8, normal: 10, hard: 12, expert: 14, master: 16 };
@@ -17,10 +17,10 @@ export function mountMinesweeper(stage, game) {
   let finished = false;
   let flagMode = false;
 
-  stage.innerHTML = '';
+  stage.innerHTML = "";
 
-  const board = document.createElement('div');
-  board.className = 'minesweeper';
+  const board = document.createElement("div");
+  board.className = "minesweeper";
   board.innerHTML = `
     <div class="memory-toolbar">
       <h2>Buscaminas</h2>
@@ -32,22 +32,22 @@ export function mountMinesweeper(stage, game) {
     <p class="minesweeper__status" data-status aria-live="polite">Haz clic en una casilla para empezar.</p>`;
   stage.append(board);
 
-  const gridEl = board.querySelector('[data-grid]');
-  const statusEl = board.querySelector('[data-status]');
+  const gridEl = board.querySelector("[data-grid]");
+  const statusEl = board.querySelector("[data-status]");
   const flagsEl = board.querySelector('[data-stat="flags"]');
-  const flagButton = board.querySelector('[data-flag-mode]');
+  const flagButton = board.querySelector("[data-flag-mode]");
 
-  flagButton.addEventListener('click', () => {
+  flagButton.addEventListener("click", () => {
     flagMode = !flagMode;
-    flagButton.setAttribute('aria-pressed', String(flagMode));
-    flagButton.classList.toggle('btn--secondary', !flagMode);
+    flagButton.setAttribute("aria-pressed", String(flagMode));
+    flagButton.classList.toggle("btn--secondary", !flagMode);
   });
 
   buildGrid();
 
   function buildGrid() {
     cells = [];
-    gridEl.innerHTML = '';
+    gridEl.innerHTML = "";
     revealedCount = 0;
     flags = 0;
     moves = 0;
@@ -57,14 +57,22 @@ export function mountMinesweeper(stage, game) {
 
     for (let row = 0; row < SIZE; row++) {
       for (let col = 0; col < SIZE; col++) {
-        const cell = { row, col, mine: false, revealed: false, flagged: false, adjacent: 0, el: null };
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'minesweeper__cell';
-        button.setAttribute('role', 'gridcell');
-        button.setAttribute('aria-label', `Fila ${row + 1}, columna ${col + 1}, oculta`);
-        button.addEventListener('click', () => (flagMode ? toggleFlag(cell) : reveal(cell)));
-        button.addEventListener('contextmenu', (event) => {
+        const cell = {
+          row,
+          col,
+          mine: false,
+          revealed: false,
+          flagged: false,
+          adjacent: 0,
+          el: null,
+        };
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "minesweeper__cell";
+        button.setAttribute("role", "gridcell");
+        button.setAttribute("aria-label", `Fila ${row + 1}, columna ${col + 1}, oculta`);
+        button.addEventListener("click", () => (flagMode ? toggleFlag(cell) : reveal(cell)));
+        button.addEventListener("contextmenu", (event) => {
           event.preventDefault();
           toggleFlag(cell);
         });
@@ -109,8 +117,8 @@ export function mountMinesweeper(stage, game) {
     moves += 1;
     if (cell.mine) {
       cell.revealed = true;
-      cell.el.classList.add('minesweeper__cell--mine');
-      cell.el.textContent = '💥';
+      cell.el.classList.add("minesweeper__cell--mine");
+      cell.el.textContent = "💥";
       lose();
       return;
     }
@@ -124,15 +132,18 @@ export function mountMinesweeper(stage, game) {
     if (cell.revealed || cell.flagged) return;
     cell.revealed = true;
     revealedCount += 1;
-    cell.el.classList.add('minesweeper__cell--revealed');
+    cell.el.classList.add("minesweeper__cell--revealed");
     cell.el.disabled = true;
-    cell.el.setAttribute('aria-label', `Fila ${cell.row + 1}, columna ${cell.col + 1}, ${cell.adjacent || 'vacía'}`);
+    cell.el.setAttribute(
+      "aria-label",
+      `Fila ${cell.row + 1}, columna ${cell.col + 1}, ${cell.adjacent || "vacía"}`
+    );
     if (cell.adjacent > 0) {
       cell.el.textContent = String(cell.adjacent);
       cell.el.dataset.count = String(cell.adjacent);
       return;
     }
-    cell.el.textContent = '';
+    cell.el.textContent = "";
     neighbors(cell).forEach(floodReveal);
   }
 
@@ -140,8 +151,8 @@ export function mountMinesweeper(stage, game) {
     if (finished || cell.revealed) return;
     cell.flagged = !cell.flagged;
     flags += cell.flagged ? 1 : -1;
-    cell.el.classList.toggle('minesweeper__cell--flagged', cell.flagged);
-    cell.el.textContent = cell.flagged ? '🚩' : '';
+    cell.el.classList.toggle("minesweeper__cell--flagged", cell.flagged);
+    cell.el.textContent = cell.flagged ? "🚩" : "";
     updateStatus();
     sfx.flip();
   }
@@ -157,21 +168,23 @@ export function mountMinesweeper(stage, game) {
 
   function lose() {
     finished = true;
-    cells.filter((cell) => cell.mine).forEach((cell) => {
-      if (!cell.flagged) {
-        cell.el.classList.add('minesweeper__cell--mine');
-        cell.el.textContent = '💣';
-      }
-    });
+    cells
+      .filter((cell) => cell.mine)
+      .forEach((cell) => {
+        if (!cell.flagged) {
+          cell.el.classList.add("minesweeper__cell--mine");
+          cell.el.textContent = "💣";
+        }
+      });
     sfx.wrong();
-    statusEl.textContent = '💥 ¡Has pisado una mina!';
+    statusEl.textContent = "💥 ¡Has pisado una mina!";
     setTimeout(() => end(false), 1200);
   }
 
   function end(won) {
     finished = true;
     const score = won ? Math.max(100, 1000 - moves * 10) : 0;
-    statusEl.textContent = won ? '🎉 ¡Campo despejado!' : '💥 ¡Boom!';
+    statusEl.textContent = won ? "🎉 ¡Campo despejado!" : "💥 ¡Boom!";
 
     const result = finishGame(game.id, {
       score,
@@ -179,16 +192,22 @@ export function mountMinesweeper(stage, game) {
       timeLeftPct: won ? Math.min(1, (SIZE * SIZE - moves) / (SIZE * SIZE)) : 0,
     });
 
-    renderResults(stage, game, {
-      score,
-      won,
-      newBest: result.isBest,
-      rows: [
-        { label: 'Casillas abiertas', value: revealedCount },
-        { label: 'Movimientos', value: moves },
-        { label: 'Dificultad', value: getDifficulty().label },
-      ],
-    }, result.unlocked, { onReplay: () => navigate(`/game/${game.id}`) });
+    renderResults(
+      stage,
+      game,
+      {
+        score,
+        won,
+        newBest: result.isBest,
+        rows: [
+          { label: "Casillas abiertas", value: revealedCount },
+          { label: "Movimientos", value: moves },
+          { label: "Dificultad", value: getDifficulty().label },
+        ],
+      },
+      result.unlocked,
+      { onReplay: () => navigate(`/game/${game.id}`) }
+    );
   }
 
   return { destroy() {} };

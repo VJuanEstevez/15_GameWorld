@@ -1,10 +1,10 @@
-import { getDifficulty } from '../features/difficulty.js';
-import { finishGame } from '../features/session.js';
-import { createCountdown } from '../ui/countdown.js';
-import { renderResults } from '../ui/results.js';
-import { sfx } from '../ui/sound.js';
-import { navigate } from '../core/router.js';
-import { randomItem, shuffle } from '../core/utils.js';
+import { getDifficulty } from "../features/difficulty.js";
+import { finishGame } from "../features/session.js";
+import { createCountdown } from "../ui/countdown.js";
+import { renderResults } from "../ui/results.js";
+import { sfx } from "../ui/sound.js";
+import { navigate } from "../core/router.js";
+import { randomItem, shuffle } from "../core/utils.js";
 
 const LIVES_START = 3;
 
@@ -23,20 +23,24 @@ function buildExpression(phase) {
 
     let left = node(level - 1);
     let right = node(level - 1);
-    const operations = ['+', '-', '×'];
-    if (right.value !== 0 && left.value % right.value === 0) operations.push('÷');
+    const operations = ["+", "-", "×"];
+    if (right.value !== 0 && left.value % right.value === 0) operations.push("÷");
     const op = randomItem(operations);
 
     // Keep every intermediate result a non-negative integer.
-    if (op === '-' && left.value < right.value) [left, right] = [right, left];
-    if (op === '÷' && !(right.value !== 0 && left.value % right.value === 0)) {
+    if (op === "-" && left.value < right.value) [left, right] = [right, left];
+    if (op === "÷" && !(right.value !== 0 && left.value % right.value === 0)) {
       return { text: `(${left.text} + ${right.text})`, value: left.value + right.value };
     }
 
-    const value = op === '+' ? left.value + right.value
-      : op === '-' ? left.value - right.value
-      : op === '×' ? left.value * right.value
-      : left.value / right.value;
+    const value =
+      op === "+"
+        ? left.value + right.value
+        : op === "-"
+          ? left.value - right.value
+          : op === "×"
+            ? left.value * right.value
+            : left.value / right.value;
 
     return { text: `(${left.text} ${op} ${right.text})`, value };
   }
@@ -54,14 +58,14 @@ export function mountMath(stage, game) {
   let countdown = null;
   let finished = false;
 
-  stage.innerHTML = '';
+  stage.innerHTML = "";
 
-  const countdownRow = document.createElement('div');
-  countdownRow.className = 'countdown-row';
+  const countdownRow = document.createElement("div");
+  countdownRow.className = "countdown-row";
   stage.append(countdownRow);
 
-  const board = document.createElement('div');
-  board.className = 'math-game';
+  const board = document.createElement("div");
+  board.className = "math-game";
   board.innerHTML = `
     <div class="memory-toolbar">
       <h2>Cálculo mental</h2>
@@ -74,9 +78,9 @@ export function mountMath(stage, game) {
     <p class="math-game__feedback" data-feedback aria-live="assertive"></p>`;
   stage.append(board);
 
-  const expressionEl = board.querySelector('[data-expression]');
-  const optionsEl = board.querySelector('[data-options]');
-  const feedbackEl = board.querySelector('[data-feedback]');
+  const expressionEl = board.querySelector("[data-expression]");
+  const optionsEl = board.querySelector("[data-options]");
+  const feedbackEl = board.querySelector("[data-feedback]");
   const statPhase = board.querySelector('[data-stat="phase"]');
   const statLives = board.querySelector('[data-stat="lives"]');
   const statScore = board.querySelector('[data-stat="score"]');
@@ -87,8 +91,8 @@ export function mountMath(stage, game) {
 
   function updateStatus() {
     statPhase.textContent = `Fase ${phase} · Aciertos ${progress}/${target}`;
-    statLives.textContent = `Vidas: ${'❤️'.repeat(Math.max(0, lives))}${'🖤'.repeat(Math.max(0, LIVES_START - lives))}`;
-    statScore.textContent = `Puntos: ${score.toLocaleString('es-ES')}`;
+    statLives.textContent = `Vidas: ${"❤️".repeat(Math.max(0, lives))}${"🖤".repeat(Math.max(0, LIVES_START - lives))}`;
+    statScore.textContent = `Puntos: ${score.toLocaleString("es-ES")}`;
   }
 
   function buildOptions(value) {
@@ -105,26 +109,26 @@ export function mountMath(stage, game) {
     if (finished) return;
     current = buildExpression(phase);
     expressionEl.textContent = `${current.text} = ?`;
-    feedbackEl.textContent = '';
+    feedbackEl.textContent = "";
 
-    optionsEl.innerHTML = '';
+    optionsEl.innerHTML = "";
     for (const option of buildOptions(current.value)) {
-      const item = document.createElement('li');
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'quiz-option';
+      const item = document.createElement("li");
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "quiz-option";
       button.textContent = option;
-      button.addEventListener('click', () => answer(option));
+      button.addEventListener("click", () => answer(option));
       item.append(button);
       optionsEl.append(item);
     }
-    optionsEl.querySelector('button')?.focus();
+    optionsEl.querySelector("button")?.focus();
 
     countdown?.stop();
-    countdownRow.innerHTML = '';
+    countdownRow.innerHTML = "";
     countdown = createCountdown({
       seconds: Math.max(8, 22 - phase * 2),
-      onFinish: () => penalize('⏰ ¡Tiempo agotado!'),
+      onFinish: () => penalize("⏰ ¡Tiempo agotado!"),
     });
     countdownRow.append(countdown.el);
     countdown.start();
@@ -145,7 +149,7 @@ export function mountMath(stage, game) {
         sfx.badge();
       }
       nextQuestion();
-      feedbackEl.textContent = '¡Correcto!';
+      feedbackEl.textContent = "¡Correcto!";
     } else {
       penalize(`Casi… ${current.text} = ${current.value}`);
     }
@@ -164,11 +168,11 @@ export function mountMath(stage, game) {
     }
   }
 
-  function end(won, message = '') {
+  function end(won, message = "") {
     if (finished) return;
     finished = true;
     countdown?.stop();
-    optionsEl.querySelectorAll('button').forEach((button) => (button.disabled = true));
+    optionsEl.querySelectorAll("button").forEach((button) => (button.disabled = true));
     if (message) feedbackEl.textContent = message;
 
     const result = finishGame(game.id, {
@@ -177,15 +181,21 @@ export function mountMath(stage, game) {
       timeLeftPct: won ? 1 : 0,
     });
 
-    renderResults(stage, game, {
-      score,
-      won,
-      newBest: result.isBest,
-      rows: [
-        { label: 'Fase alcanzada', value: phase },
-        { label: 'Dificultad', value: getDifficulty().label },
-      ],
-    }, result.unlocked, { onReplay: () => navigate(`/game/${game.id}`) });
+    renderResults(
+      stage,
+      game,
+      {
+        score,
+        won,
+        newBest: result.isBest,
+        rows: [
+          { label: "Fase alcanzada", value: phase },
+          { label: "Dificultad", value: getDifficulty().label },
+        ],
+      },
+      result.unlocked,
+      { onReplay: () => navigate(`/game/${game.id}`) }
+    );
   }
 
   nextQuestion();

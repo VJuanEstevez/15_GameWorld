@@ -1,8 +1,8 @@
-import { getSettings, subscribe } from '../core/store.js';
+import { getSettings, subscribe } from "../core/store.js";
 
 /** Apply the stored theme to the document root. */
 export function applyTheme() {
-  const mode = getSettings().theme === 'dark' ? 'dark' : 'light';
+  const mode = getSettings().theme === "dark" ? "dark" : "light";
   document.documentElement.dataset.theme = mode;
   document.documentElement.style.colorScheme = mode;
 }

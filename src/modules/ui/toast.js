@@ -1,9 +1,9 @@
-import { sfx } from './sound.js';
+import { sfx } from "./sound.js";
 
-const region = document.getElementById('toast-region');
+const region = document.getElementById("toast-region");
 
-export function showToast(message, { icon = '⭐', tone = 'info', duration = 3500 } = {}) {
-  const toast = document.createElement('p');
+export function showToast(message, { icon = "⭐", tone = "info", duration = 3500 } = {}) {
+  const toast = document.createElement("p");
   toast.className = `toast toast--${tone}`;
   toast.innerHTML = `<span aria-hidden="true">${icon}</span><span>${message}</span>`;
   region.append(toast);
@@ -15,7 +15,7 @@ export function showBadgeToast(achievement) {
   sfx.badge();
   showToast(`Insignia desbloqueada: <strong>${achievement.title}</strong>`, {
     icon: achievement.icon,
-    tone: 'badge',
+    tone: "badge",
     duration: 4500,
   });
 }

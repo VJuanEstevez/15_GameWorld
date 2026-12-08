@@ -1,5 +1,5 @@
-import { getScoreRows } from '../features/leaderboard.js';
-import { GAMES } from '../data/games.js';
+import { getScoreRows } from "../features/leaderboard.js";
+import { GAMES } from "../data/games.js";
 
 export function mountLeaderboard(outlet) {
   outlet.innerHTML = `
@@ -11,18 +11,21 @@ export function mountLeaderboard(outlet) {
     </div>
     <div data-table></div>`;
 
-  const filter = outlet.querySelector('#game-filter');
-  const tableContainer = outlet.querySelector('[data-table]');
+  const filter = outlet.querySelector("#game-filter");
+  const tableContainer = outlet.querySelector("[data-table]");
 
-  const options = [['', '🏆 Todos los juegos'], ...GAMES.filter((g) => g.engine !== 'wip').map((g) => [g.id, g.name])];
+  const options = [
+    ["", "🏆 Todos los juegos"],
+    ...GAMES.filter((g) => g.engine !== "wip").map((g) => [g.id, g.name]),
+  ];
   for (const [value, label] of options) {
-    const option = document.createElement('option');
+    const option = document.createElement("option");
     option.value = value;
     option.textContent = label;
     filter.append(option);
   }
 
-  filter.addEventListener('change', () => renderTable(filter.value));
+  filter.addEventListener("change", () => renderTable(filter.value));
 
   function renderTable(gameId) {
     const rows = getScoreRows(gameId || null).slice(0, 10);
@@ -35,7 +38,14 @@ export function mountLeaderboard(outlet) {
       return;
     }
 
-    const rankClass = (rank) => (rank === 1 ? ' score-table__rank--gold' : rank === 2 ? ' score-table__rank--silver' : rank === 3 ? ' score-table__rank--bronze' : '');
+    const rankClass = (rank) =>
+      rank === 1
+        ? " score-table__rank--gold"
+        : rank === 2
+          ? " score-table__rank--silver"
+          : rank === 3
+            ? " score-table__rank--bronze"
+            : "";
 
     tableContainer.innerHTML = `
       <table class="score-table">
@@ -49,23 +59,23 @@ export function mountLeaderboard(outlet) {
             .map(
               (row) => `
                 <tr>
-                  <td class="score-table__rank${rankClass(row.rank)}" aria-hidden="true">${row.rank === 1 ? '🥇' : row.rank === 2 ? '🥈' : row.rank === 3 ? '🥉' : row.rank}</td>
+                  <td class="score-table__rank${rankClass(row.rank)}" aria-hidden="true">${row.rank === 1 ? "🥇" : row.rank === 2 ? "🥈" : row.rank === 3 ? "🥉" : row.rank}</td>
                   <td>${escapeHtml(row.playerName)}</td>
-                  <td>${row.game ? `<span class="score-table__game"><span class="score-table__icon" aria-hidden="true">${row.game.icon}</span>${row.game.name}</span>` : '—'}</td>
-                  <td><strong>${row.score.toLocaleString('es-ES')}</strong></td>
+                  <td>${row.game ? `<span class="score-table__game"><span class="score-table__icon" aria-hidden="true">${row.game.icon}</span>${row.game.name}</span>` : "—"}</td>
+                  <td><strong>${row.score.toLocaleString("es-ES")}</strong></td>
                   <td>${row.date}</td>
-                </tr>`,
+                </tr>`
             )
-            .join('')}
+            .join("")}
         </tbody>
       </table>`;
   }
 
-  renderTable('');
+  renderTable("");
 }
 
 function escapeHtml(text) {
-  const div = document.createElement('div');
+  const div = document.createElement("div");
   div.textContent = text;
   return div.innerHTML;
 }

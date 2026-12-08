@@ -1,21 +1,57 @@
-import { getDifficulty, getDifficultyKey } from '../features/difficulty.js';
-import { finishGame } from '../features/session.js';
-import { renderResults } from '../ui/results.js';
-import { sfx } from '../ui/sound.js';
-import { navigate } from '../core/router.js';
+import { getDifficulty, getDifficultyKey } from "../features/difficulty.js";
+import { finishGame } from "../features/session.js";
+import { renderResults } from "../ui/results.js";
+import { sfx } from "../ui/sound.js";
+import { navigate } from "../core/router.js";
 
 const COLS = 10;
 const ROWS = 20;
 const CELL = 24;
 
 const PIECES = {
-  I: { color: '#4cb9ff', blocks: [[1, 1, 1, 1]] },
-  O: { color: '#ffb400', blocks: [[1, 1], [1, 1]] },
-  T: { color: '#6c5ce7', blocks: [[1, 1, 1], [0, 1, 0]] },
-  S: { color: '#5cb85c', blocks: [[0, 1, 1], [1, 1, 0]] },
-  Z: { color: '#ff5e5b', blocks: [[1, 1, 0], [0, 1, 1]] },
-  J: { color: '#2f9ee4', blocks: [[1, 0, 0], [1, 1, 1]] },
-  L: { color: '#e84a8a', blocks: [[0, 0, 1], [1, 1, 1]] },
+  I: { color: "#4cb9ff", blocks: [[1, 1, 1, 1]] },
+  O: {
+    color: "#ffb400",
+    blocks: [
+      [1, 1],
+      [1, 1],
+    ],
+  },
+  T: {
+    color: "#6c5ce7",
+    blocks: [
+      [1, 1, 1],
+      [0, 1, 0],
+    ],
+  },
+  S: {
+    color: "#5cb85c",
+    blocks: [
+      [0, 1, 1],
+      [1, 1, 0],
+    ],
+  },
+  Z: {
+    color: "#ff5e5b",
+    blocks: [
+      [1, 1, 0],
+      [0, 1, 1],
+    ],
+  },
+  J: {
+    color: "#2f9ee4",
+    blocks: [
+      [1, 0, 0],
+      [1, 1, 1],
+    ],
+  },
+  L: {
+    color: "#e84a8a",
+    blocks: [
+      [0, 0, 1],
+      [1, 1, 1],
+    ],
+  },
 };
 
 const START_SPEED = { easy: 900, normal: 700, hard: 500 };
@@ -24,12 +60,12 @@ export function mountTetris(stage, game) {
   const startSpeed = START_SPEED[getDifficultyKey()];
 
   const board = Array.from({ length: ROWS }, () => Array.from({ length: COLS }, () => null));
-  const canvas = document.createElement('canvas');
+  const canvas = document.createElement("canvas");
   canvas.width = COLS * CELL;
   canvas.height = ROWS * CELL;
-  canvas.className = 'arcade-canvas';
-  canvas.style.setProperty('--canvas-ratio', String(canvas.width / canvas.height));
-  const context = canvas.getContext('2d');
+  canvas.className = "arcade-canvas";
+  canvas.style.setProperty("--canvas-ratio", String(canvas.width / canvas.height));
+  const context = canvas.getContext("2d");
 
   let piece = null;
   let nextPieceKey = randomPieceKey();
@@ -66,12 +102,12 @@ export function mountTetris(stage, game) {
       <button type="button" class="btn btn--secondary" data-action="pause">Pausa</button>
     </div>`;
 
-  const canvasWrap = stage.querySelector('[data-canvas-wrap]');
+  const canvasWrap = stage.querySelector("[data-canvas-wrap]");
   canvasWrap.append(canvas);
-  const pauseOverlay = document.createElement('div');
-  pauseOverlay.className = 'arcade-pause-overlay';
-  pauseOverlay.setAttribute('aria-hidden', 'true');
-  pauseOverlay.innerHTML = '<span>⏸️ Pausa</span>';
+  const pauseOverlay = document.createElement("div");
+  pauseOverlay.className = "arcade-pause-overlay";
+  pauseOverlay.setAttribute("aria-hidden", "true");
+  pauseOverlay.innerHTML = "<span>⏸️ Pausa</span>";
   pauseOverlay.hidden = true;
   canvasWrap.append(pauseOverlay);
   const pauseButton = stage.querySelector('[data-action="pause"]');
@@ -92,27 +128,47 @@ export function mountTetris(stage, game) {
   function updateStatus() {
     status.phase.textContent = `Fase ${phase}`;
     status.rows.textContent = `Filas: ${rowsThisPhase}/${rowsTarget}`;
-    const speedLabel = speed >= 600 ? 'normal' : speed >= 350 ? 'rápida' : 'muy rápida';
+    const speedLabel = speed >= 600 ? "normal" : speed >= 350 ? "rápida" : "muy rápida";
     status.speed.textContent = `Velocidad: ${speedLabel}`;
   }
 
   keyHandler = (event) => {
     if (!running) return;
     const key = event.key;
-    if (key === 'ArrowLeft') { movePiece(-1); event.preventDefault(); }
-    else if (key === 'ArrowRight') { movePiece(1); event.preventDefault(); }
-    else if (key === 'ArrowDown') { softDrop(); event.preventDefault(); }
-    else if (key === 'ArrowUp' || key.toLowerCase() === 'x') { rotatePiece(); event.preventDefault(); }
-    else if (key === ' ') { hardDrop(); event.preventDefault(); }
-    else if (key.toLowerCase() === 'p') { togglePause(); }
+    if (key === "ArrowLeft") {
+      movePiece(-1);
+      event.preventDefault();
+    } else if (key === "ArrowRight") {
+      movePiece(1);
+      event.preventDefault();
+    } else if (key === "ArrowDown") {
+      softDrop();
+      event.preventDefault();
+    } else if (key === "ArrowUp" || key.toLowerCase() === "x") {
+      rotatePiece();
+      event.preventDefault();
+    } else if (key === " ") {
+      hardDrop();
+      event.preventDefault();
+    } else if (key.toLowerCase() === "p") {
+      togglePause();
+    }
   };
-  window.addEventListener('keydown', keyHandler);
+  window.addEventListener("keydown", keyHandler);
 
-  stage.querySelector('[data-action="left"]').addEventListener('click', () => running && movePiece(-1));
-  stage.querySelector('[data-action="right"]').addEventListener('click', () => running && movePiece(1));
-  stage.querySelector('[data-action="rotate"]').addEventListener('click', () => running && rotatePiece());
-  stage.querySelector('[data-action="drop"]').addEventListener('click', () => running && hardDrop());
-  pauseButton.addEventListener('click', togglePause);
+  stage
+    .querySelector('[data-action="left"]')
+    .addEventListener("click", () => running && movePiece(-1));
+  stage
+    .querySelector('[data-action="right"]')
+    .addEventListener("click", () => running && movePiece(1));
+  stage
+    .querySelector('[data-action="rotate"]')
+    .addEventListener("click", () => running && rotatePiece());
+  stage
+    .querySelector('[data-action="drop"]')
+    .addEventListener("click", () => running && hardDrop());
+  pauseButton.addEventListener("click", togglePause);
 
   function randomPieceKey() {
     const keys = Object.keys(PIECES);
@@ -220,7 +276,7 @@ export function mountTetris(stage, game) {
   function togglePause() {
     if (finished) return;
     running = !running;
-    pauseButton.textContent = running ? 'Pausa' : 'Reanudar';
+    pauseButton.textContent = running ? "Pausa" : "Reanudar";
     pauseOverlay.hidden = running;
     if (running) {
       lastTime = performance.now();
@@ -265,7 +321,7 @@ export function mountTetris(stage, game) {
   function drawCell(col, row, color) {
     context.fillStyle = color;
     context.fillRect(col * CELL + 1, row * CELL + 1, CELL - 2, CELL - 2);
-    context.fillStyle = 'rgba(255,255,255,0.25)';
+    context.fillStyle = "rgba(255,255,255,0.25)";
     context.fillRect(col * CELL + 1, row * CELL + 1, CELL - 2, 4);
   }
 
@@ -282,16 +338,22 @@ export function mountTetris(stage, game) {
       timeLeftPct: won ? Math.min(1, phase / 5) : 0,
     });
 
-    renderResults(stage, game, {
-      score,
-      won,
-      newBest: result.isBest,
-      rows: [
-        { label: 'Líneas', value: lines },
-        { label: 'Fase alcanzada', value: phase },
-        { label: 'Dificultad', value: getDifficulty().label },
-      ],
-    }, result.unlocked, { onReplay: () => navigate(`/game/${game.id}`) });
+    renderResults(
+      stage,
+      game,
+      {
+        score,
+        won,
+        newBest: result.isBest,
+        rows: [
+          { label: "Líneas", value: lines },
+          { label: "Fase alcanzada", value: phase },
+          { label: "Dificultad", value: getDifficulty().label },
+        ],
+      },
+      result.unlocked,
+      { onReplay: () => navigate(`/game/${game.id}`) }
+    );
   }
 
   updateStatus();
@@ -306,7 +368,7 @@ export function mountTetris(stage, game) {
       running = false;
       finished = true;
       cancelAnimationFrame(animationId);
-      window.removeEventListener('keydown', keyHandler);
+      window.removeEventListener("keydown", keyHandler);
     },
   };
 }

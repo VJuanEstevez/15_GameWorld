@@ -16,7 +16,9 @@
   color: var(--clr-on-accent);
   background-color: var(--clr-violet);
   background-image: var(--grad-primary);
-  transition: transform var(--speed-fast) var(--ease-pop), box-shadow var(--speed-fast);
+  transition:
+    transform var(--speed-fast) var(--ease-pop),
+    box-shadow var(--speed-fast);
 }
 
 .btn:hover {
@@ -57,12 +59,12 @@
 }
 
 /* Keep text-on-soft readable in the dark theme. */
-:root[data-theme='dark'] .btn--secondary,
-:root[data-theme='dark'] .btn--ghost {
+:root[data-theme="dark"] .btn--secondary,
+:root[data-theme="dark"] .btn--ghost {
   color: #cfc9ff;
 }
 
-:root[data-theme='dark'] .btn--ghost {
+:root[data-theme="dark"] .btn--ghost {
   border-color: #cfc9ff;
 }
 
@@ -98,7 +100,7 @@
   position: absolute;
   inset: 0;
   backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -198,7 +200,9 @@
   stroke: var(--clr-teal);
   stroke-width: 8;
   stroke-linecap: round;
-  transition: stroke-dashoffset 1s linear, stroke var(--speed-fast);
+  transition:
+    stroke-dashoffset 1s linear,
+    stroke var(--speed-fast);
 }
 
 .countdown__value {
@@ -354,7 +358,7 @@
 }
 
 .switch input::before {
-  content: '';
+  content: "";
   position: absolute;
   top: 0.1875rem;
   left: 0.1875rem;

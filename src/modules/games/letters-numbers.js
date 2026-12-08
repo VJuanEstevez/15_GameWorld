@@ -1,13 +1,13 @@
-import { getDifficulty } from '../features/difficulty.js';
-import { finishGame } from '../features/session.js';
-import { renderResults } from '../ui/results.js';
-import { sfx } from '../ui/sound.js';
-import { navigate } from '../core/router.js';
-import { randomItem, shuffle } from '../core/utils.js';
-import { HANGMAN_WORDS } from '../data/hangman-words.js';
+import { getDifficulty } from "../features/difficulty.js";
+import { finishGame } from "../features/session.js";
+import { renderResults } from "../ui/results.js";
+import { sfx } from "../ui/sound.js";
+import { navigate } from "../core/router.js";
+import { randomItem, shuffle } from "../core/utils.js";
+import { HANGMAN_WORDS } from "../data/hangman-words.js";
 
 const TOTAL_ROUNDS = 5;
-const ALPHABET = 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ';
+const ALPHABET = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ";
 
 export function mountLettersNumbers(stage, game) {
   let mode = null;
@@ -16,7 +16,7 @@ export function mountLettersNumbers(stage, game) {
   let current = null;
   let finished = false;
 
-  stage.innerHTML = '';
+  stage.innerHTML = "";
   showModePicker();
 
   function showModePicker() {
@@ -26,8 +26,8 @@ export function mountLettersNumbers(stage, game) {
         <button type="button" class="btn btn--secondary" data-mode="cifras">🔢 Cifras</button>
         <button type="button" class="btn btn--secondary" data-mode="letras">🔤 Letras</button>
       </div>`;
-    stage.querySelectorAll('[data-mode]').forEach((button) => {
-      button.addEventListener('click', () => startMode(button.dataset.mode));
+    stage.querySelectorAll("[data-mode]").forEach((button) => {
+      button.addEventListener("click", () => startMode(button.dataset.mode));
     });
   }
 
@@ -44,14 +44,14 @@ export function mountLettersNumbers(stage, game) {
       end();
       return;
     }
-    current = mode === 'cifras' ? generateCifras() : generateLetras();
+    current = mode === "cifras" ? generateCifras() : generateLetras();
     renderRound();
   }
 
-  function toolbar(extra = '') {
+  function toolbar(extra = "") {
     return `
       <div class="memory-toolbar">
-        <h2>${mode === 'cifras' ? 'Cifras' : 'Letras'}</h2>
+        <h2>${mode === "cifras" ? "Cifras" : "Letras"}</h2>
         <p class="memory-toolbar__stat">Ronda ${round}/${TOTAL_ROUNDS}</p>
         <p class="memory-toolbar__stat">Puntos: ${score}</p>
         ${extra}
@@ -59,7 +59,7 @@ export function mountLettersNumbers(stage, game) {
   }
 
   function renderRound() {
-    if (mode === 'cifras') renderCifras();
+    if (mode === "cifras") renderCifras();
     else renderLetras();
   }
 
@@ -67,7 +67,10 @@ export function mountLettersNumbers(stage, game) {
   function generateCifras() {
     const smallPool = [];
     for (let i = 1; i <= 10; i++) smallPool.push(i, i);
-    const numbers = shuffle([...shuffle(smallPool).slice(0, 4), ...shuffle([25, 50, 75, 100]).slice(0, 2)]);
+    const numbers = shuffle([
+      ...shuffle(smallPool).slice(0, 4),
+      ...shuffle([25, 50, 75, 100]).slice(0, 2),
+    ]);
     const available = [...numbers];
     let value = available.pop();
     let expression = String(value);
@@ -75,16 +78,23 @@ export function mountLettersNumbers(stage, game) {
 
     for (let i = 0; i < steps && available.length > 0; i++) {
       const next = available.pop();
-      const operations = ['+', '×'];
-      if (value > next) operations.push('-');
-      if (next !== 0 && value % next === 0) operations.push('÷');
+      const operations = ["+", "×"];
+      if (value > next) operations.push("-");
+      if (next !== 0 && value % next === 0) operations.push("÷");
       const op = randomItem(operations);
-      if (op === '×' && value * next > 999) {
+      if (op === "×" && value * next > 999) {
         value += next;
         expression = `(${expression} + ${next})`;
         continue;
       }
-      value = op === '+' ? value + next : op === '×' ? value * next : op === '-' ? value - next : value / next;
+      value =
+        op === "+"
+          ? value + next
+          : op === "×"
+            ? value * next
+            : op === "-"
+              ? value - next
+              : value / next;
       expression = `(${expression} ${op} ${next})`;
     }
 
@@ -97,7 +107,7 @@ export function mountLettersNumbers(stage, game) {
         ${toolbar()}
         <p class="ln__target">Objetivo: <strong>${current.target}</strong></p>
         <div class="ln__numbers">
-          ${current.numbers.map((number) => `<button type="button" class="btn btn--small btn--secondary" data-num="${number}">${number}</button>`).join('')}
+          ${current.numbers.map((number) => `<button type="button" class="btn btn--small btn--secondary" data-num="${number}">${number}</button>`).join("")}
         </div>
         <form class="ln__form" data-form>
           <label class="visually-hidden" for="ln-input">Tu operación</label>
@@ -112,8 +122,10 @@ export function mountLettersNumbers(stage, game) {
 
   // ---------- Letras ----------
   function generateLetras() {
-    const base = randomItem(HANGMAN_WORDS.filter((entry) => entry.word.length >= 4 && entry.word.length <= 9)).word;
-    const letters = base.split('');
+    const base = randomItem(
+      HANGMAN_WORDS.filter((entry) => entry.word.length >= 4 && entry.word.length <= 9)
+    ).word;
+    const letters = base.split("");
     while (letters.length < 9) letters.push(ALPHABET[Math.floor(Math.random() * ALPHABET.length)]);
     return { letters: shuffle(letters), best: bestWord(letters) };
   }
@@ -129,9 +141,11 @@ export function mountLettersNumbers(stage, game) {
   }
 
   function bestWord(letters) {
-    return HANGMAN_WORDS.map((entry) => entry.word)
-      .filter((word) => canForm(word, letters))
-      .sort((a, b) => b.length - a.length)[0] ?? '';
+    return (
+      HANGMAN_WORDS.map((entry) => entry.word)
+        .filter((word) => canForm(word, letters))
+        .sort((a, b) => b.length - a.length)[0] ?? ""
+    );
   }
 
   function renderLetras() {
@@ -139,7 +153,7 @@ export function mountLettersNumbers(stage, game) {
       <div class="ln">
         ${toolbar()}
         <p class="ln__letters">
-          ${current.letters.map((letter) => `<span class="ln__letter">${letter}</span>`).join('')}
+          ${current.letters.map((letter) => `<span class="ln__letter">${letter}</span>`).join("")}
         </p>
         <form class="ln__form" data-form>
           <label class="visually-hidden" for="ln-input">Tu palabra</label>
@@ -154,28 +168,31 @@ export function mountLettersNumbers(stage, game) {
 
   // ---------- Shared round wiring ----------
   function bindRound() {
-    const input = stage.querySelector('[data-input]');
-    const feedback = stage.querySelector('[data-feedback]');
-    const nextSlot = stage.querySelector('[data-next]');
+    const input = stage.querySelector("[data-input]");
+    const feedback = stage.querySelector("[data-feedback]");
+    const nextSlot = stage.querySelector("[data-next]");
 
-    stage.querySelectorAll('[data-num]').forEach((button) => {
-      button.addEventListener('click', () => {
+    stage.querySelectorAll("[data-num]").forEach((button) => {
+      button.addEventListener("click", () => {
         input.value += ` ${button.dataset.num} `;
         input.focus();
       });
     });
 
-    stage.querySelector('[data-form]').addEventListener('submit', (event) => {
+    stage.querySelector("[data-form]").addEventListener("submit", (event) => {
       event.preventDefault();
-      if (stage.querySelector('[data-next] button')) return;
-      if (mode === 'cifras') checkCifras(input.value, feedback, nextSlot);
+      if (stage.querySelector("[data-next] button")) return;
+      if (mode === "cifras") checkCifras(input.value, feedback, nextSlot);
       else checkLetras(input.value, feedback, nextSlot);
     });
 
-    stage.querySelector('[data-solution]').addEventListener('click', () => {
-      if (stage.querySelector('[data-next] button')) return;
-      const solution = mode === 'cifras' ? current.solution : current.best;
-      feedback.textContent = mode === 'cifras' ? `Una solución: ${solution} = ${current.target}` : `La mejor palabra posible: ${solution}`;
+    stage.querySelector("[data-solution]").addEventListener("click", () => {
+      if (stage.querySelector("[data-next] button")) return;
+      const solution = mode === "cifras" ? current.solution : current.best;
+      feedback.textContent =
+        mode === "cifras"
+          ? `Una solución: ${solution} = ${current.target}`
+          : `La mejor palabra posible: ${solution}`;
       showNext(nextSlot);
     });
 
@@ -184,16 +201,16 @@ export function mountLettersNumbers(stage, game) {
 
   function showNext(slot) {
     slot.innerHTML = '<button type="button" class="btn">Siguiente ronda</button>';
-    slot.querySelector('button').addEventListener('click', () => {
+    slot.querySelector("button").addEventListener("click", () => {
       round += 1;
       newRound();
     });
   }
 
   function checkCifras(raw, feedback, slot) {
-    const expression = raw.replace(/×/g, '*').replace(/÷/g, '/');
+    const expression = raw.replace(/×/g, "*").replace(/÷/g, "/");
     if (!/^[0-9+\-*/(). ]+$/.test(expression)) {
-      feedback.textContent = 'Usa solo números y los signos + − × ÷ ( ).';
+      feedback.textContent = "Usa solo números y los signos + − × ÷ ( ).";
       return;
     }
 
@@ -202,7 +219,7 @@ export function mountLettersNumbers(stage, game) {
     for (const value of used) {
       const index = pool.indexOf(value);
       if (index === -1) {
-        feedback.textContent = 'Solo puedes usar cada número disponible una vez.';
+        feedback.textContent = "Solo puedes usar cada número disponible una vez.";
         return;
       }
       pool.splice(index, 1);
@@ -212,12 +229,12 @@ export function mountLettersNumbers(stage, game) {
     try {
       result = Function(`"use strict"; return (${expression});`)();
     } catch {
-      feedback.textContent = 'Esa operación no se puede calcular.';
+      feedback.textContent = "Esa operación no se puede calcular.";
       return;
     }
 
     if (!Number.isFinite(result) || !Number.isInteger(result)) {
-      feedback.textContent = 'El resultado debe ser un número entero.';
+      feedback.textContent = "El resultado debe ser un número entero.";
       return;
     }
 
@@ -235,15 +252,15 @@ export function mountLettersNumbers(stage, game) {
   function checkLetras(raw, feedback, slot) {
     const guess = raw.toUpperCase().trim();
     if (guess.length < 2) {
-      feedback.textContent = 'Escribe una palabra.';
+      feedback.textContent = "Escribe una palabra.";
       return;
     }
     if (!canForm(guess, current.letters)) {
-      feedback.textContent = 'Solo puedes usar las letras del tablero.';
+      feedback.textContent = "Solo puedes usar las letras del tablero.";
       return;
     }
     if (!HANGMAN_WORDS.some((entry) => entry.word === guess)) {
-      feedback.textContent = 'Esa palabra no está en el diccionario del juego.';
+      feedback.textContent = "Esa palabra no está en el diccionario del juego.";
       return;
     }
 
@@ -265,15 +282,21 @@ export function mountLettersNumbers(stage, game) {
       timeLeftPct: won ? Math.min(1, score / maxScore) : 0,
     });
 
-    renderResults(stage, game, {
-      score,
-      won,
-      newBest: result.isBest,
-      rows: [
-        { label: 'Rondas', value: TOTAL_ROUNDS },
-        { label: 'Dificultad', value: getDifficulty().label },
-      ],
-    }, result.unlocked, { onReplay: () => navigate(`/game/${game.id}`) });
+    renderResults(
+      stage,
+      game,
+      {
+        score,
+        won,
+        newBest: result.isBest,
+        rows: [
+          { label: "Rondas", value: TOTAL_ROUNDS },
+          { label: "Dificultad", value: getDifficulty().label },
+        ],
+      },
+      result.unlocked,
+      { onReplay: () => navigate(`/game/${game.id}`) }
+    );
   }
 
   return {

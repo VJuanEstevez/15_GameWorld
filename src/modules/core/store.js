@@ -1,8 +1,8 @@
-const STORAGE_KEY = 'gameworld:v1';
+const STORAGE_KEY = "gameworld:v1";
 
 const defaults = {
-  profile: { name: 'Jugador', avatar: '🦊' },
-  settings: { difficulty: 'easy', sound: true, countdown: true, theme: 'light' },
+  profile: { name: "Jugador", avatar: "🦊" },
+  settings: { difficulty: "easy", sound: true, countdown: true, theme: "light" },
   stats: {},
   achievements: {},
   leaderboard: [],
@@ -18,12 +18,12 @@ function load() {
     if (!raw) return structuredClone(defaults);
     const saved = JSON.parse(raw);
     return {
-      profile: { ...structuredClone(defaults.profile), ...(saved.profile ?? {}) },
-      settings: { ...structuredClone(defaults.settings), ...(saved.settings ?? {}) },
+      profile: { ...structuredClone(defaults.profile), ...saved.profile },
+      settings: { ...structuredClone(defaults.settings), ...saved.settings },
       stats: saved.stats ?? {},
       achievements: saved.achievements ?? {},
       leaderboard: Array.isArray(saved.leaderboard) ? saved.leaderboard : [],
-      onboarding: { ...structuredClone(defaults.onboarding), ...(saved.onboarding ?? {}) },
+      onboarding: { ...structuredClone(defaults.onboarding), ...saved.onboarding },
     };
   } catch {
     return structuredClone(defaults);
@@ -50,9 +50,11 @@ export function getProfile() {
 
 export function setProfile(patch) {
   state.profile = { ...state.profile, ...patch };
-  if (typeof state.profile.name === 'string') {
+  if (typeof state.profile.name === "string") {
     // Basic sanitization: no HTML injection through the player name.
-    state.profile.name = state.profile.name.replace(/[<>&"']/g, '').trim() || state.profile.name.replace(/[<>&"']/g, '');
+    state.profile.name =
+      state.profile.name.replace(/[<>&"']/g, "").trim() ||
+      state.profile.name.replace(/[<>&"']/g, "");
   }
   save();
 }
@@ -66,7 +68,14 @@ export function setSettings(patch) {
   save();
 }
 
-const emptyStats = () => ({ played: 0, wins: 0, best: 0, totalScore: 0, perfects: 0, lastPlayed: null });
+const emptyStats = () => ({
+  played: 0,
+  wins: 0,
+  best: 0,
+  totalScore: 0,
+  perfects: 0,
+  lastPlayed: null,
+});
 
 export function getGameStats(gameId) {
   return state.stats[gameId] ?? emptyStats();

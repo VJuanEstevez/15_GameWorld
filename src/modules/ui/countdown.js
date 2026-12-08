@@ -1,5 +1,5 @@
-import { sfx } from './sound.js';
-import { getSettings } from '../core/store.js';
+import { sfx } from "./sound.js";
+import { getSettings } from "../core/store.js";
 
 const RADIUS = 52;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
@@ -13,11 +13,11 @@ export function createCountdown({ seconds, onFinish, onTick }) {
   let remaining = seconds;
   let timerId = null;
 
-  const el = document.createElement('div');
-  el.className = 'countdown';
-  el.setAttribute('role', 'timer');
-  el.setAttribute('aria-live', 'polite');
-  el.setAttribute('aria-atomic', 'true');
+  const el = document.createElement("div");
+  el.className = "countdown";
+  el.setAttribute("role", "timer");
+  el.setAttribute("aria-live", "polite");
+  el.setAttribute("aria-atomic", "true");
   el.innerHTML = `
     <svg viewBox="0 0 120 120" aria-hidden="true">
       <circle class="countdown__track" cx="60" cy="60" r="${RADIUS}"></circle>
@@ -26,8 +26,8 @@ export function createCountdown({ seconds, onFinish, onTick }) {
     </svg>
     <span class="countdown__value">${seconds}</span>`;
 
-  const valueEl = el.querySelector('.countdown__value');
-  const ringEl = el.querySelector('.countdown__progress');
+  const valueEl = el.querySelector(".countdown__value");
+  const ringEl = el.querySelector(".countdown__progress");
 
   const countdownEnabled = () => getSettings().countdown !== false;
 
@@ -36,11 +36,11 @@ export function createCountdown({ seconds, onFinish, onTick }) {
     const shown = Math.max(0, Math.ceil(remaining));
     valueEl.textContent = shown;
     ringEl.style.strokeDashoffset = String(CIRCUMFERENCE * (1 - remaining / total));
-    el.classList.toggle('is-low', remaining <= 5 && remaining > 0);
-    el.setAttribute('aria-valuenow', String(shown));
-    el.setAttribute('aria-valuemin', '0');
-    el.setAttribute('aria-valuemax', String(total));
-    if (shown === 5) el.setAttribute('aria-label', 'Quedan 5 segundos');
+    el.classList.toggle("is-low", remaining <= 5 && remaining > 0);
+    el.setAttribute("aria-valuenow", String(shown));
+    el.setAttribute("aria-valuemin", "0");
+    el.setAttribute("aria-valuemax", String(total));
+    if (shown === 5) el.setAttribute("aria-label", "Quedan 5 segundos");
   }
 
   function start() {
@@ -72,5 +72,13 @@ export function createCountdown({ seconds, onFinish, onTick }) {
     render();
   }
 
-  return { el, start, stop, addPenalty, get remaining() { return remaining; } };
+  return {
+    el,
+    start,
+    stop,
+    addPenalty,
+    get remaining() {
+      return remaining;
+    },
+  };
 }

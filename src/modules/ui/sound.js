@@ -2,7 +2,7 @@ let audioContext = null;
 
 function isSoundOn() {
   try {
-    const raw = localStorage.getItem('gameworld:v1');
+    const raw = localStorage.getItem("gameworld:v1");
     if (!raw) return true;
     return JSON.parse(raw)?.settings?.sound !== false;
   } catch {
@@ -10,11 +10,11 @@ function isSoundOn() {
   }
 }
 
-function tone(frequency, { duration = 0.15, type = 'sine', gain = 0.07, delay = 0 } = {}) {
+function tone(frequency, { duration = 0.15, type = "sine", gain = 0.07, delay = 0 } = {}) {
   if (!isSoundOn()) return;
   try {
     audioContext ??= new (window.AudioContext || window.webkitAudioContext)();
-    if (audioContext.state === 'suspended') audioContext.resume();
+    if (audioContext.state === "suspended") audioContext.resume();
     const oscillator = audioContext.createOscillator();
     const amplifier = audioContext.createGain();
     const startTime = audioContext.currentTime + delay;
@@ -36,9 +36,13 @@ function sequence(notes, options = {}) {
 }
 
 /** Speak a word/phrase with the system voice (respects the sound setting). */
-export function speak(text, lang = 'fr-FR') {
+export function speak(text, lang = "fr-FR") {
   if (!isSoundOn()) return;
-  if (typeof window.speechSynthesis === 'undefined' || typeof window.SpeechSynthesisUtterance === 'undefined') return;
+  if (
+    typeof window.speechSynthesis === "undefined" ||
+    typeof window.SpeechSynthesisUtterance === "undefined"
+  )
+    return;
   try {
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
@@ -52,31 +56,59 @@ export function speak(text, lang = 'fr-FR') {
 
 export const sfx = {
   flip() {
-    tone(440, { duration: 0.06, type: 'triangle' });
+    tone(440, { duration: 0.06, type: "triangle" });
   },
   correct() {
-    sequence([[523, { delay: 0 }], [784, { delay: 0.1 }]], { duration: 0.12, type: 'triangle' });
+    sequence(
+      [
+        [523, { delay: 0 }],
+        [784, { delay: 0.1 }],
+      ],
+      { duration: 0.12, type: "triangle" }
+    );
   },
   wrong() {
-    tone(196, { duration: 0.25, type: 'sawtooth', gain: 0.05 });
+    tone(196, { duration: 0.25, type: "sawtooth", gain: 0.05 });
   },
   tick() {
     tone(880, { duration: 0.04, gain: 0.04 });
   },
   win() {
-    sequence([[523, {}], [659, { delay: 0.12 }], [784, { delay: 0.24 }], [1047, { delay: 0.36 }]], {
-      duration: 0.18,
-      type: 'triangle',
-    });
+    sequence(
+      [
+        [523, {}],
+        [659, { delay: 0.12 }],
+        [784, { delay: 0.24 }],
+        [1047, { delay: 0.36 }],
+      ],
+      {
+        duration: 0.18,
+        type: "triangle",
+      }
+    );
   },
   lose() {
-    sequence([[392, {}], [330, { delay: 0.15 }], [262, { delay: 0.3 }]], { duration: 0.2, type: 'sine' });
+    sequence(
+      [
+        [392, {}],
+        [330, { delay: 0.15 }],
+        [262, { delay: 0.3 }],
+      ],
+      { duration: 0.2, type: "sine" }
+    );
   },
   badge() {
-    sequence([[660, {}], [990, { delay: 0.12 }], [1320, { delay: 0.24 }]], {
-      duration: 0.15,
-      type: 'sine',
-      gain: 0.06,
-    });
+    sequence(
+      [
+        [660, {}],
+        [990, { delay: 0.12 }],
+        [1320, { delay: 0.24 }],
+      ],
+      {
+        duration: 0.15,
+        type: "sine",
+        gain: 0.06,
+      }
+    );
   },
 };

@@ -28,7 +28,7 @@
   min-width: 12rem;
 }
 
-.game-toolbar__cols input[type='range'] {
+.game-toolbar__cols input[type="range"] {
   width: 100%;
   accent-color: var(--clr-violet);
 }
@@ -67,17 +67,33 @@
   font: inherit;
   color: inherit;
   border-radius: var(--radius-m);
-  transition: transform var(--speed-fast) var(--ease-pop), box-shadow var(--speed-fast);
+  transition:
+    transform var(--speed-fast) var(--ease-pop),
+    box-shadow var(--speed-fast);
   animation: card-in var(--speed-normal) var(--ease-pop) both;
 }
 
-.game-grid > li:nth-child(1) .game-card { animation-delay: 0s; }
-.game-grid > li:nth-child(2) .game-card { animation-delay: 0.04s; }
-.game-grid > li:nth-child(3) .game-card { animation-delay: 0.08s; }
-.game-grid > li:nth-child(4) .game-card { animation-delay: 0.12s; }
-.game-grid > li:nth-child(5) .game-card { animation-delay: 0.16s; }
-.game-grid > li:nth-child(6) .game-card { animation-delay: 0.2s; }
-.game-grid > li:nth-child(n+7) .game-card { animation-delay: 0.24s; }
+.game-grid > li:nth-child(1) .game-card {
+  animation-delay: 0s;
+}
+.game-grid > li:nth-child(2) .game-card {
+  animation-delay: 0.04s;
+}
+.game-grid > li:nth-child(3) .game-card {
+  animation-delay: 0.08s;
+}
+.game-grid > li:nth-child(4) .game-card {
+  animation-delay: 0.12s;
+}
+.game-grid > li:nth-child(5) .game-card {
+  animation-delay: 0.16s;
+}
+.game-grid > li:nth-child(6) .game-card {
+  animation-delay: 0.2s;
+}
+.game-grid > li:nth-child(n + 7) .game-card {
+  animation-delay: 0.24s;
+}
 
 .game-card:hover {
   transform: translateY(-0.25rem);
@@ -91,7 +107,11 @@
 }
 
 .game-card .flip-card__face--front {
-  background: linear-gradient(160deg, var(--clr-surface), var(--game-color-soft, var(--clr-violet-soft)));
+  background: linear-gradient(
+    160deg,
+    var(--clr-surface),
+    var(--game-color-soft, var(--clr-violet-soft))
+  );
 }
 
 .game-card__icon {
@@ -160,6 +180,7 @@
 }
 
 /* ===== Game view ===== */
+
 /* Shared exit control, pinned to the bottom-right of the viewport. */
 .game-exit {
   position: fixed;
@@ -223,6 +244,7 @@ main.view-game {
 }
 
 /* Quiz */
+
 /* (topbar removed: countdown is now fixed at the top of the viewport) */
 
 .quiz-media {
@@ -251,7 +273,12 @@ main.view-game {
 .quiz-media--loading {
   min-height: 10rem;
   border-radius: var(--radius-m);
-  background: linear-gradient(100deg, var(--clr-border) 30%, var(--clr-track) 50%, var(--clr-border) 70%);
+  background: linear-gradient(
+    100deg,
+    var(--clr-border) 30%,
+    var(--clr-track) 50%,
+    var(--clr-border) 70%
+  );
   background-size: 200% 100%;
   animation: shimmer 1.2s linear infinite;
 }
@@ -354,7 +381,9 @@ main.view-game {
   border-radius: var(--radius-m);
   background-color: var(--clr-surface);
   cursor: pointer;
-  transition: transform var(--speed-fast) var(--ease-pop), border-color var(--speed-fast);
+  transition:
+    transform var(--speed-fast) var(--ease-pop),
+    border-color var(--speed-fast);
   min-height: 3.5rem;
 }
 
@@ -481,7 +510,9 @@ main.view-game {
   border-radius: var(--radius-m);
   cursor: pointer;
   font-size: clamp(1.5rem, 4vw, 2.5rem);
-  transition: transform var(--speed-fast) var(--ease-pop), box-shadow var(--speed-fast);
+  transition:
+    transform var(--speed-fast) var(--ease-pop),
+    box-shadow var(--speed-fast);
 }
 
 .memory-card:hover:not(:disabled) {
@@ -632,6 +663,7 @@ main.view-game {
 }
 
 /* ===== Panel ===== */
+
 /* Panel de control: every card stacked in a single column */
 .panel-grid {
   display: grid;
@@ -668,7 +700,7 @@ main.view-game {
   cursor: pointer;
 }
 
-.avatar-picker__option[aria-checked='true'] {
+.avatar-picker__option[aria-checked="true"] {
   border-color: var(--clr-violet);
   background-color: var(--clr-violet-soft);
 }
@@ -863,6 +895,7 @@ main.view-game {
   grid-template-columns: repeat(var(--cols, 10), minmax(0, 1fr));
   gap: 0.25rem;
   width: 100%;
+
   /* The grid is square: cap its width by the viewport height left over
      after the fixed countdown, toolbar, word list and paddings. */
   max-width: min(50rem, max(16rem, calc(100dvh - 20rem)));
@@ -1163,6 +1196,7 @@ main.view-game {
   .arcade-touch {
     display: flex;
   }
+
   .arcade-touch .btn {
     min-width: 3.5rem;
     min-height: 3.5rem;
@@ -1212,8 +1246,12 @@ main.view-game {
 }
 
 @keyframes zone-shake {
-  25% { translate: -0.25rem 0; }
-  75% { translate: 0.25rem 0; }
+  25% {
+    translate: -0.25rem 0;
+  }
+  75% {
+    translate: 0.25rem 0;
+  }
 }
 
 .puzzle-zone__slot {
@@ -1480,10 +1518,18 @@ main.view-game {
   background-color: var(--clr-coral-soft);
 }
 
-.minesweeper__cell[data-count='1'] { color: #1d4ed8; }
-.minesweeper__cell[data-count='2'] { color: #15803d; }
-.minesweeper__cell[data-count='3'] { color: #b91c1c; }
-.minesweeper__cell[data-count='4'] { color: #6d28d9; }
+.minesweeper__cell[data-count="1"] {
+  color: #1d4ed8;
+}
+.minesweeper__cell[data-count="2"] {
+  color: #15803d;
+}
+.minesweeper__cell[data-count="3"] {
+  color: #b91c1c;
+}
+.minesweeper__cell[data-count="4"] {
+  color: #6d28d9;
+}
 
 .minesweeper__status,
 .battleship__status {

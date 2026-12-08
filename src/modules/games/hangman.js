@@ -1,25 +1,25 @@
-import { getDifficulty } from '../features/difficulty.js';
-import { finishGame } from '../features/session.js';
-import { renderResults } from '../ui/results.js';
-import { sfx } from '../ui/sound.js';
-import { navigate } from '../core/router.js';
-import { normalizeLetter, randomItem } from '../core/utils.js';
-import { HANGMAN_WORDS } from '../data/hangman-words.js';
+import { getDifficulty } from "../features/difficulty.js";
+import { finishGame } from "../features/session.js";
+import { renderResults } from "../ui/results.js";
+import { sfx } from "../ui/sound.js";
+import { navigate } from "../core/router.js";
+import { normalizeLetter, randomItem } from "../core/utils.js";
+import { HANGMAN_WORDS } from "../data/hangman-words.js";
 
-const ALPHABET = 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ'.split('');
+const ALPHABET = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ".split("");
 
 export function mountHangman(stage, game) {
   const { lives: livesMax } = getDifficulty().hangman;
   const challenge = randomItem(HANGMAN_WORDS);
-  const letters = new Set(challenge.word.split('').map(normalizeLetter));
+  const letters = new Set(challenge.word.split("").map(normalizeLetter));
   const guessed = new Set();
   let lives = livesMax;
   let finished = false;
 
-  stage.innerHTML = '';
+  stage.innerHTML = "";
 
-  const board = document.createElement('div');
-  board.className = 'hangman';
+  const board = document.createElement("div");
+  board.className = "hangman";
   board.innerHTML = `
     <p class="hangman__hint tag">💡 ${challenge.hint}</p>
     <svg class="hangman__drawing" viewBox="0 0 200 240" role="img" aria-label="Dibujo del ahorcado">
@@ -38,49 +38,55 @@ export function mountHangman(stage, game) {
         <line data-part="6" x1="140" y1="160" x2="165" y2="200" />
       </g>
     </svg>
-    <p class="hangman__lives" data-lives aria-label="Vidas restantes">${'❤️'.repeat(lives)}</p>
+    <p class="hangman__lives" data-lives aria-label="Vidas restantes">${"❤️".repeat(lives)}</p>
     <div class="hangman__word" data-word aria-label="Palabra secreta"></div>
     <p class="hangman__status" data-status aria-live="polite">Elige una letra</p>
     <div class="hangman__alphabet" data-alphabet></div>`;
 
   stage.append(board);
 
-  const parts = [...board.querySelectorAll('[data-part]')];
+  const parts = [...board.querySelectorAll("[data-part]")];
 
   function renderDrawing() {
     const mistakes = Math.max(0, livesMax - lives);
-    const shown = finished && lives <= 0 ? parts.length : Math.min(parts.length, Math.round((mistakes / livesMax) * parts.length));
-    parts.forEach((part, index) => part.classList.toggle('is-visible', index < shown));
-    board.querySelector('.hangman__drawing').setAttribute('aria-label', `Dibujo del ahorcado: ${shown} de ${parts.length} partes`);
+    const shown =
+      finished && lives <= 0
+        ? parts.length
+        : Math.min(parts.length, Math.round((mistakes / livesMax) * parts.length));
+    parts.forEach((part, index) => part.classList.toggle("is-visible", index < shown));
+    board
+      .querySelector(".hangman__drawing")
+      .setAttribute("aria-label", `Dibujo del ahorcado: ${shown} de ${parts.length} partes`);
   }
 
-  const wordEl = board.querySelector('[data-word]');
-  const statusEl = board.querySelector('[data-status]');
-  const livesEl = board.querySelector('[data-lives]');
-  const alphabetEl = board.querySelector('[data-alphabet]');
+  const wordEl = board.querySelector("[data-word]");
+  const statusEl = board.querySelector("[data-status]");
+  const livesEl = board.querySelector("[data-lives]");
+  const alphabetEl = board.querySelector("[data-alphabet]");
 
   const keyButtons = new Map();
   for (const letter of ALPHABET) {
-    const key = document.createElement('button');
-    key.type = 'button';
-    key.className = 'hangman__key';
+    const key = document.createElement("button");
+    key.type = "button";
+    key.className = "hangman__key";
     key.textContent = letter;
-    key.addEventListener('click', () => guess(letter));
+    key.addEventListener("click", () => guess(letter));
     alphabetEl.append(key);
     keyButtons.set(letter, key);
   }
 
   function renderWord() {
     wordEl.innerHTML = challenge.word
-      .split('')
+      .split("")
       .map((letter) => {
         const normalized = normalizeLetter(letter);
         const revealed = guessed.has(normalized);
-        const missed = !revealed && finished && !letters.has(normalized) ? ' hangman__letter--missed' : '';
-        return `<span class="hangman__letter${missed}" aria-hidden="true">${revealed || finished ? letter : '·'}</span>`;
+        const missed =
+          !revealed && finished && !letters.has(normalized) ? " hangman__letter--missed" : "";
+        return `<span class="hangman__letter${missed}" aria-hidden="true">${revealed || finished ? letter : "·"}</span>`;
       })
-      .join('');
-    wordEl.setAttribute('aria-label', revealedCountLabel());
+      .join("");
+    wordEl.setAttribute("aria-label", revealedCountLabel());
   }
 
   function revealedCountLabel() {
@@ -94,17 +100,18 @@ export function mountHangman(stage, game) {
 
     const key = keyButtons.get(letter);
     if (letters.has(letter)) {
-      key?.classList.add('hangman__key--hit');
+      key?.classList.add("hangman__key--hit");
       sfx.correct();
-      statusEl.textContent = '¡Acertaste!';
+      statusEl.textContent = "¡Acertaste!";
     } else {
       lives -= 1;
-      key?.classList.add('hangman__key--miss');
+      key?.classList.add("hangman__key--miss");
       sfx.wrong();
-      statusEl.textContent = 'Esa letra no está…';
+      statusEl.textContent = "Esa letra no está…";
     }
-    livesEl.textContent = '❤️'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, livesMax - lives));
-    livesEl.setAttribute('aria-label', `Vidas restantes: ${Math.max(0, lives)} de ${livesMax}`);
+    livesEl.textContent =
+      "❤️".repeat(Math.max(0, lives)) + "🖤".repeat(Math.max(0, livesMax - lives));
+    livesEl.setAttribute("aria-label", `Vidas restantes: ${Math.max(0, lives)} de ${livesMax}`);
     renderDrawing();
     renderWord();
     checkEnd();
@@ -118,7 +125,7 @@ export function mountHangman(stage, game) {
 
   function end(won) {
     finished = true;
-    alphabetEl.querySelectorAll('button').forEach((button) => (button.disabled = true));
+    alphabetEl.querySelectorAll("button").forEach((button) => (button.disabled = true));
     renderDrawing();
     renderWord();
     const score = won ? lives * 150 + 100 : 0;
@@ -135,15 +142,21 @@ export function mountHangman(stage, game) {
       : `¡Ahorcado! La palabra era «${challenge.word}».`;
 
     setTimeout(() => {
-      renderResults(stage, game, {
-        score,
-        won,
-        newBest: result.isBest,
-        rows: [
-          { label: 'Vidas restantes', value: `${Math.max(0, lives)}/${livesMax}` },
-          { label: 'Dificultad', value: getDifficulty().label },
-        ],
-      }, result.unlocked, { onReplay: () => navigate(`/game/${game.id}`) });
+      renderResults(
+        stage,
+        game,
+        {
+          score,
+          won,
+          newBest: result.isBest,
+          rows: [
+            { label: "Vidas restantes", value: `${Math.max(0, lives)}/${livesMax}` },
+            { label: "Dificultad", value: getDifficulty().label },
+          ],
+        },
+        result.unlocked,
+        { onReplay: () => navigate(`/game/${game.id}`) }
+      );
     }, 1800);
   }
 
@@ -153,14 +166,14 @@ export function mountHangman(stage, game) {
       guess(letter);
     }
   }
-  window.addEventListener('keydown', onKeyDown);
+  window.addEventListener("keydown", onKeyDown);
 
   renderDrawing();
   renderWord();
 
   return {
     destroy() {
-      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener("keydown", onKeyDown);
     },
   };
 }

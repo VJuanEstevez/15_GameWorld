@@ -1,12 +1,12 @@
-import { getProfile, resetAll, setProfile, setSettings, getState } from '../core/store.js';
-import { DIFFICULTIES, DIFFICULTY_KEYS } from '../features/difficulty.js';
-import { showModal } from '../ui/modal.js';
-import { showToast } from '../ui/toast.js';
+import { getProfile, resetAll, setProfile, setSettings, getState } from "../core/store.js";
+import { DIFFICULTIES, DIFFICULTY_KEYS } from "../features/difficulty.js";
+import { showModal } from "../ui/modal.js";
+import { showToast } from "../ui/toast.js";
 
-const AVATARS = ['🦊', '🐼', '🐸', '🦄', '🐯', '🐙', '🚀', '⭐'];
+const AVATARS = ["🦊", "🐼", "🐸", "🦄", "🐯", "🐙", "🚀", "⭐"];
 
 export function mountPanel(outlet) {
-  outlet.classList.add('view-panel');
+  outlet.classList.add("view-panel");
   outlet.innerHTML = `
     <h1>Panel de control</h1>
     <div class="panel-grid">
@@ -44,18 +44,19 @@ export function mountPanel(outlet) {
   renderProfileSection(outlet);
   renderSettingsSection(outlet);
 
-  outlet.querySelector('#reset-data').addEventListener('click', async () => {
+  outlet.querySelector("#reset-data").addEventListener("click", async () => {
     const confirmed = await showModal({
-      title: '¿Borrar todos los datos?',
-      bodyHtml: '<p>Se perderán tu perfil, estadísticas, insignias y clasificación. Esta acción no se puede deshacer.</p>',
+      title: "¿Borrar todos los datos?",
+      bodyHtml:
+        "<p>Se perderán tu perfil, estadísticas, insignias y clasificación. Esta acción no se puede deshacer.</p>",
       actions: [
-        { label: 'Sí, borrar todo', value: true, variant: 'btn--danger' },
-        { label: 'Cancelar', value: false, variant: 'btn--secondary' },
+        { label: "Sí, borrar todo", value: true, variant: "btn--danger" },
+        { label: "Cancelar", value: false, variant: "btn--secondary" },
       ],
     });
     if (confirmed) {
       resetAll();
-      showToast('Datos borrados. ¡Empezamos de cero!', { icon: '🧹', tone: 'success' });
+      showToast("Datos borrados. ¡Empezamos de cero!", { icon: "🧹", tone: "success" });
       mountPanel(outlet);
     }
   });
@@ -63,56 +64,65 @@ export function mountPanel(outlet) {
 
 function renderProfileSection(outlet) {
   const profile = getProfile();
-  const nameInput = outlet.querySelector('#profile-name');
-  const picker = outlet.querySelector('.avatar-picker');
+  const nameInput = outlet.querySelector("#profile-name");
+  const picker = outlet.querySelector(".avatar-picker");
   nameInput.value = profile.name;
 
   for (const avatar of AVATARS) {
-    const option = document.createElement('button');
-    option.type = 'button';
-    option.className = 'avatar-picker__option';
+    const option = document.createElement("button");
+    option.type = "button";
+    option.className = "avatar-picker__option";
     option.textContent = avatar;
-    option.setAttribute('role', 'radio');
-    option.setAttribute('aria-checked', String(avatar === profile.avatar));
-    option.setAttribute('aria-label', `Avatar ${avatar}`);
-    option.addEventListener('click', () => {
-      picker.querySelectorAll('.avatar-picker__option').forEach((el) => el.setAttribute('aria-checked', 'false'));
-      option.setAttribute('aria-checked', 'true');
+    option.setAttribute("role", "radio");
+    option.setAttribute("aria-checked", String(avatar === profile.avatar));
+    option.setAttribute("aria-label", `Avatar ${avatar}`);
+    option.addEventListener("click", () => {
+      picker
+        .querySelectorAll(".avatar-picker__option")
+        .forEach((el) => el.setAttribute("aria-checked", "false"));
+      option.setAttribute("aria-checked", "true");
     });
     picker.append(option);
   }
 
-  outlet.querySelector('#save-profile').addEventListener('click', () => {
-    const selectedAvatar = outlet.querySelector('.avatar-picker__option[aria-checked="true"]')?.textContent ?? profile.avatar;
+  outlet.querySelector("#save-profile").addEventListener("click", () => {
+    const selectedAvatar =
+      outlet.querySelector('.avatar-picker__option[aria-checked="true"]')?.textContent ??
+      profile.avatar;
     const name = nameInput.value.trim();
     setProfile({ name: name || profile.name, avatar: selectedAvatar });
-    showToast('Perfil guardado', { icon: '✅', tone: 'success' });
+    showToast("Perfil guardado", { icon: "✅", tone: "success" });
   });
 }
 
 function renderSettingsSection(outlet) {
   const { sound, difficulty, countdown } = getState().settings;
 
-  const options = outlet.querySelector('.difficulty-options');
+  const options = outlet.querySelector(".difficulty-options");
   for (const key of DIFFICULTY_KEYS) {
     const definition = DIFFICULTIES[key];
-    const label = document.createElement('label');
-    label.className = 'difficulty-option';
+    const label = document.createElement("label");
+    label.className = "difficulty-option";
     label.innerHTML = `
-      <input type="radio" name="difficulty" value="${key}" ${key === difficulty ? 'checked' : ''} />
+      <input type="radio" name="difficulty" value="${key}" ${key === difficulty ? "checked" : ""} />
       <span><strong>${definition.label}</strong><br /><small>${definition.description}</small></span>`;
     options.append(label);
   }
-  options.addEventListener('change', (event) => {
+  options.addEventListener("change", (event) => {
     setSettings({ difficulty: event.target.value });
-    showToast(`Dificultad cambiada a ${DIFFICULTIES[event.target.value].label}`, { icon: '🎚️', tone: 'success' });
+    showToast(`Dificultad cambiada a ${DIFFICULTIES[event.target.value].label}`, {
+      icon: "🎚️",
+      tone: "success",
+    });
   });
 
-  const soundToggle = outlet.querySelector('#sound-toggle');
+  const soundToggle = outlet.querySelector("#sound-toggle");
   soundToggle.checked = sound;
-  soundToggle.addEventListener('change', () => setSettings({ sound: soundToggle.checked }));
+  soundToggle.addEventListener("change", () => setSettings({ sound: soundToggle.checked }));
 
-  const countdownToggle = outlet.querySelector('#countdown-toggle');
+  const countdownToggle = outlet.querySelector("#countdown-toggle");
   countdownToggle.checked = countdown !== false;
-  countdownToggle.addEventListener('change', () => setSettings({ countdown: countdownToggle.checked }));
+  countdownToggle.addEventListener("change", () =>
+    setSettings({ countdown: countdownToggle.checked })
+  );
 }

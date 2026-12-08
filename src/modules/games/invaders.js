@@ -1,8 +1,8 @@
-import { getDifficulty } from '../features/difficulty.js';
-import { finishGame } from '../features/session.js';
-import { renderResults } from '../ui/results.js';
-import { sfx } from '../ui/sound.js';
-import { navigate } from '../core/router.js';
+import { getDifficulty } from "../features/difficulty.js";
+import { finishGame } from "../features/session.js";
+import { renderResults } from "../ui/results.js";
+import { sfx } from "../ui/sound.js";
+import { navigate } from "../core/router.js";
 
 const WIDTH = 480;
 const HEIGHT = 360;
@@ -11,14 +11,14 @@ const ALIEN_ROWS = 4;
 const LIVES_START = 3;
 
 export function mountInvaders(stage, game) {
-  const canvas = document.createElement('canvas');
+  const canvas = document.createElement("canvas");
   canvas.width = WIDTH;
   canvas.height = HEIGHT;
-  canvas.className = 'arcade-canvas arcade-canvas--dark';
-  canvas.style.setProperty('--canvas-ratio', String(WIDTH / HEIGHT));
-  canvas.setAttribute('role', 'img');
-  canvas.setAttribute('aria-label', 'Partida de Space Invaders en curso');
-  const context = canvas.getContext('2d');
+  canvas.className = "arcade-canvas arcade-canvas--dark";
+  canvas.style.setProperty("--canvas-ratio", String(WIDTH / HEIGHT));
+  canvas.setAttribute("role", "img");
+  canvas.setAttribute("aria-label", "Partida de Space Invaders en curso");
+  const context = canvas.getContext("2d");
 
   let wave = 1;
   let score = 0;
@@ -70,12 +70,12 @@ export function mountInvaders(stage, game) {
       <button type="button" class="btn btn--secondary" data-action="pause">Pausa</button>
     </div>`;
 
-  const canvasWrap = stage.querySelector('[data-canvas-wrap]');
+  const canvasWrap = stage.querySelector("[data-canvas-wrap]");
   canvasWrap.append(canvas);
-  const pauseOverlay = document.createElement('div');
-  pauseOverlay.className = 'arcade-pause-overlay';
-  pauseOverlay.setAttribute('aria-hidden', 'true');
-  pauseOverlay.innerHTML = '<span>Pausa</span>';
+  const pauseOverlay = document.createElement("div");
+  pauseOverlay.className = "arcade-pause-overlay";
+  pauseOverlay.setAttribute("aria-hidden", "true");
+  pauseOverlay.innerHTML = "<span>Pausa</span>";
   pauseOverlay.hidden = true;
   canvasWrap.append(pauseOverlay);
   const stats = {
@@ -105,28 +105,36 @@ export function mountInvaders(stage, game) {
   }
 
   keyDownHandler = (event) => {
-    if (['ArrowLeft', 'ArrowRight', ' '].includes(event.key)) event.preventDefault();
+    if (["ArrowLeft", "ArrowRight", " "].includes(event.key)) event.preventDefault();
     keys.add(event.key);
-    if (event.key === ' ') shoot();
-    if (!event.repeat && event.key.toLowerCase() === 'p') togglePause();
+    if (event.key === " ") shoot();
+    if (!event.repeat && event.key.toLowerCase() === "p") togglePause();
   };
   keyUpHandler = (event) => keys.delete(event.key);
-  window.addEventListener('keydown', keyDownHandler);
-  window.addEventListener('keyup', keyUpHandler);
+  window.addEventListener("keydown", keyDownHandler);
+  window.addEventListener("keyup", keyUpHandler);
 
-  const holdLeft = startHold('[data-action="left"]', () => keys.add('ArrowLeft'), () => keys.delete('ArrowLeft'));
-  const holdRight = startHold('[data-action="right"]', () => keys.add('ArrowRight'), () => keys.delete('ArrowRight'));
-  stage.querySelector('[data-action="fire"]').addEventListener('click', () => running && shoot());
-  pauseButtons.forEach((button) => button.addEventListener('click', togglePause));
+  const holdLeft = startHold(
+    '[data-action="left"]',
+    () => keys.add("ArrowLeft"),
+    () => keys.delete("ArrowLeft")
+  );
+  const holdRight = startHold(
+    '[data-action="right"]',
+    () => keys.add("ArrowRight"),
+    () => keys.delete("ArrowRight")
+  );
+  stage.querySelector('[data-action="fire"]').addEventListener("click", () => running && shoot());
+  pauseButtons.forEach((button) => button.addEventListener("click", togglePause));
 
   function startHold(selector, onPress, onRelease) {
     const button = stage.querySelector(selector);
-    button.addEventListener('pointerdown', (event) => {
+    button.addEventListener("pointerdown", (event) => {
       event.preventDefault();
       running && onPress();
     });
-    button.addEventListener('pointerup', onRelease);
-    button.addEventListener('pointerleave', onRelease);
+    button.addEventListener("pointerup", onRelease);
+    button.addEventListener("pointerleave", onRelease);
     return button;
   }
 
@@ -140,7 +148,7 @@ export function mountInvaders(stage, game) {
   function togglePause() {
     if (finished) return;
     running = !running;
-    pauseButtons.forEach((button) => (button.textContent = running ? 'Pausa' : 'Reanudar'));
+    pauseButtons.forEach((button) => (button.textContent = running ? "Pausa" : "Reanudar"));
     pauseOverlay.hidden = running;
     if (running) {
       lastTime = performance.now();
@@ -153,8 +161,8 @@ export function mountInvaders(stage, game) {
   function update(delta) {
     // Player
     const speed = 0.3 * delta;
-    if (keys.has('ArrowLeft')) player.x = Math.max(4, player.x - speed);
-    if (keys.has('ArrowRight')) player.x = Math.min(WIDTH - player.width - 4, player.x + speed);
+    if (keys.has("ArrowLeft")) player.x = Math.max(4, player.x - speed);
+    if (keys.has("ArrowRight")) player.x = Math.min(WIDTH - player.width - 4, player.x + speed);
 
     // Player bullets
     bullets.forEach((bullet) => (bullet.y -= 0.5 * delta));
@@ -163,8 +171,15 @@ export function mountInvaders(stage, game) {
     // Alien fire
     dropCooldown -= delta;
     if (dropCooldown <= 0 && aliens.filter((alien) => alien.alive).length > 0) {
-      const shooter = aliens.filter((alien) => alien.alive)[Math.floor(Math.random() * aliens.filter((alien) => alien.alive).length)];
-      alienBullets.push({ x: shooter.x + shooter.width / 2, y: shooter.y + shooter.height, width: 4, height: 10 });
+      const shooter = aliens.filter((alien) => alien.alive)[
+        Math.floor(Math.random() * aliens.filter((alien) => alien.alive).length)
+      ];
+      alienBullets.push({
+        x: shooter.x + shooter.width / 2,
+        y: shooter.y + shooter.height,
+        width: 4,
+        height: 10,
+      });
       dropCooldown = Math.max(500, 1800 - wave * 250);
     }
     alienBullets.forEach((bullet) => (bullet.y += 0.28 * delta));
@@ -204,7 +219,8 @@ export function mountInvaders(stage, game) {
       return;
     }
 
-    const marchSpeed = (0.03 + wave * 0.012 + (ALIEN_COLS * ALIEN_ROWS - aliveAliens.length) * 0.0012) * delta;
+    const marchSpeed =
+      (0.03 + wave * 0.012 + (ALIEN_COLS * ALIEN_ROWS - aliveAliens.length) * 0.0012) * delta;
     let flip = false;
     for (const alien of aliveAliens) {
       alien.x += direction * marchSpeed;
@@ -220,21 +236,23 @@ export function mountInvaders(stage, game) {
   }
 
   function hit(a, b) {
-    return a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
+    return (
+      a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y
+    );
   }
 
   function updateStats() {
-    stats.score.textContent = score.toLocaleString('es-ES');
+    stats.score.textContent = score.toLocaleString("es-ES");
     stats.wave.textContent = `Oleada: ${wave}`;
-    stats.lives.textContent = `Vidas: ${'❤️'.repeat(Math.max(0, lives))}${'🖤'.repeat(Math.max(0, LIVES_START - lives))}`;
+    stats.lives.textContent = `Vidas: ${"❤️".repeat(Math.max(0, lives))}${"🖤".repeat(Math.max(0, LIVES_START - lives))}`;
   }
 
   function draw() {
     // Background
-    context.fillStyle = '#1c1c2e';
+    context.fillStyle = "#1c1c2e";
     context.fillRect(0, 0, WIDTH, HEIGHT);
     // Stars
-    context.fillStyle = 'rgba(255,255,255,0.4)';
+    context.fillStyle = "rgba(255,255,255,0.4)";
     for (let i = 0; i < 20; i++) {
       const x = (i * 97 + wave * 13) % WIDTH;
       const y = (i * 53) % (HEIGHT - 60);
@@ -243,23 +261,24 @@ export function mountInvaders(stage, game) {
     // Aliens
     for (const alien of aliens) {
       if (!alien.alive) continue;
-      context.fillStyle = wave % 2 ? '#00b8a9' : '#e84a8a';
+      context.fillStyle = wave % 2 ? "#00b8a9" : "#e84a8a";
       context.fillRect(alien.x, alien.y, alien.width, alien.height);
-      context.fillStyle = '#1c1c2e';
+      context.fillStyle = "#1c1c2e";
       context.fillRect(alien.x + 6, alien.y + 6, 6, 6);
       context.fillRect(alien.x + 20, alien.y + 6, 6, 6);
     }
     // Bullets
-    context.fillStyle = '#ffb400';
+    context.fillStyle = "#ffb400";
     for (const bullet of bullets) context.fillRect(bullet.x, bullet.y, bullet.width, bullet.height);
-    context.fillStyle = '#ff5e5b';
-    for (const bullet of alienBullets) context.fillRect(bullet.x, bullet.y, bullet.width, bullet.height);
+    context.fillStyle = "#ff5e5b";
+    for (const bullet of alienBullets)
+      context.fillRect(bullet.x, bullet.y, bullet.width, bullet.height);
     // Player
-    context.fillStyle = '#4cb9ff';
+    context.fillStyle = "#4cb9ff";
     context.fillRect(player.x, player.y, player.width, player.height);
     context.fillRect(player.x + player.width / 2 - 4, player.y - 8, 8, 8);
     // Ground line
-    context.fillStyle = '#5cb85c';
+    context.fillStyle = "#5cb85c";
     context.fillRect(0, HEIGHT - 6, WIDTH, 3);
   }
 
@@ -288,16 +307,22 @@ export function mountInvaders(stage, game) {
       timeLeftPct: won ? Math.min(1, wave / 4) : 0,
     });
 
-    renderResults(stage, game, {
-      score,
-      won,
-      newBest: result.isBest,
-      rows: [
-        { label: 'Oleadas', value: wave },
-        { label: 'Vidas restantes', value: Math.max(0, lives) },
-        { label: 'Dificultad', value: getDifficulty().label },
-      ],
-    }, result.unlocked, { onReplay: () => navigate(`/game/${game.id}`) });
+    renderResults(
+      stage,
+      game,
+      {
+        score,
+        won,
+        newBest: result.isBest,
+        rows: [
+          { label: "Oleadas", value: wave },
+          { label: "Vidas restantes", value: Math.max(0, lives) },
+          { label: "Dificultad", value: getDifficulty().label },
+        ],
+      },
+      result.unlocked,
+      { onReplay: () => navigate(`/game/${game.id}`) }
+    );
   }
 
   updateStats();
@@ -312,8 +337,8 @@ export function mountInvaders(stage, game) {
       running = false;
       finished = true;
       cancelAnimationFrame(animationId);
-      window.removeEventListener('keydown', keyDownHandler);
-      window.removeEventListener('keyup', keyUpHandler);
+      window.removeEventListener("keydown", keyDownHandler);
+      window.removeEventListener("keyup", keyUpHandler);
     },
   };
 }

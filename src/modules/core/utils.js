@@ -21,22 +21,22 @@ export function randomItem(list) {
 export function formatTime(totalSeconds) {
   const minutes = Math.floor(totalSeconds / 60);
   const seconds = totalSeconds % 60;
-  return `${minutes}:${String(seconds).padStart(2, '0')}`;
+  return `${minutes}:${String(seconds).padStart(2, "0")}`;
 }
 
 export function formatDate(timestamp) {
-  return new Date(timestamp).toLocaleDateString('es-ES', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
+  return new Date(timestamp).toLocaleDateString("es-ES", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
   });
 }
 
 /** Remove accents/diacritics and uppercase for letter comparison (preserves Ñ). */
 export function normalizeLetter(text) {
-  if (text === 'ñ' || text === 'Ñ') return 'Ñ';
+  if (text === "ñ" || text === "Ñ") return "Ñ";
   return text
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
     .toUpperCase();
 }
