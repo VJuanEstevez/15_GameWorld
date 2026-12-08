@@ -34,8 +34,7 @@ export function mountSudoku(stage, game) {
   header.className = 'memory-toolbar';
   header.innerHTML = `
     <h2>Sudoku</h2>
-    <p class="memory-toolbar__stat" data-stat="filled">✍️ Celdas: ${81 - holes}/81</p>
-    <a class="btn btn--small btn--ghost" href="#/">🏠 Salir</a>`;
+    <p class="memory-toolbar__stat" data-stat="filled">✍️ Celdas: ${81 - holes}/81</p>`;
   stage.append(header);
 
   const board = document.createElement('div');

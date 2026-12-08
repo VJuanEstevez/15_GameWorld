@@ -24,10 +24,24 @@ function matchRoute(path) {
   return null;
 }
 
+let firstRender = true;
+
 function render() {
   if (!outlet) return;
+  const canTransition = !firstRender && typeof document.startViewTransition === 'function';
+  firstRender = false;
+  // Animate route changes with the View Transitions API when available.
+  if (canTransition) {
+    document.startViewTransition(renderNow);
+  } else {
+    renderNow();
+  }
+}
+
+function renderNow() {
   if (typeof cleanup === 'function') cleanup();
   cleanup = null;
+  outlet.className = '';
 
   const path = location.hash.slice(1) || '/';
   const match = matchRoute(path);

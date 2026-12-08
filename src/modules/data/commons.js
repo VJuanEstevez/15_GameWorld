@@ -15,6 +15,7 @@ export function createCommonsImage(file, { width = 500, alt = '', fallbackEmoji 
   img.className = className;
   img.alt = alt;
   img.loading = 'lazy';
+  img.decoding = 'async';
   img.referrerPolicy = 'no-referrer';
   let attempt = 0;
 

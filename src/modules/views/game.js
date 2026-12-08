@@ -19,9 +19,12 @@ export function mountGame(outlet, params) {
   }
 
   const { game, mount, dataset } = runtime;
+  outlet.classList.add('view-game');
+  document.body.classList.add('is-playing');
   outlet.innerHTML = `
     <h1 class="visually-hidden">${game.name}</h1>
-    <div class="game-stage" id="game-stage"></div>`;
+    <div class="game-stage" id="game-stage"></div>
+    <a class="game-exit btn btn--small btn--ghost" href="#/">Salir</a>`;
 
   const stage = outlet.querySelector('#game-stage');
 
@@ -46,5 +49,7 @@ export function mountGame(outlet, params) {
   return () => {
     unsubscribe();
     controller?.destroy();
+    outlet.classList.remove('view-game');
+    document.body.classList.remove('is-playing');
   };
 }

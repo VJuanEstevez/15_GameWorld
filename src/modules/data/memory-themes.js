@@ -82,10 +82,18 @@ export const MEMORY_THEMES = [
   },
 ];
 
-/** Build a shuffled deck of `pairs` matching cards from a theme. */
+/**
+ * Build a shuffled deck of `pairs` matching cards from a theme. When the
+ * theme lacks enough photos (big boards), it borrows from the other themes.
+ */
 export function buildDeck(theme, pairs) {
-  const count = Math.min(pairs, theme.items.length);
-  const chosen = shuffle(theme.items).slice(0, count);
+  const own = shuffle(theme.items);
+  const borrowed = shuffle(
+    MEMORY_THEMES.filter((other) => other.id !== theme.id).flatMap((other) => other.items),
+  );
+  const pool = [...own, ...borrowed];
+
+  const chosen = Array.from({ length: pairs }, (_, index) => pool[index % pool.length]);
   const deck = chosen.flatMap((item, pairIndex) => {
     const make = (copyIndex) => ({
       pairIndex,

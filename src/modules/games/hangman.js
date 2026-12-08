@@ -22,12 +22,37 @@ export function mountHangman(stage, game) {
   board.className = 'hangman';
   board.innerHTML = `
     <p class="hangman__hint tag">💡 ${challenge.hint}</p>
+    <svg class="hangman__drawing" viewBox="0 0 200 240" role="img" aria-label="Dibujo del ahorcado">
+      <g class="hangman__gallows" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round">
+        <line x1="20" y1="225" x2="150" y2="225" />
+        <line x1="65" y1="225" x2="65" y2="20" />
+        <line x1="65" y1="20" x2="140" y2="20" />
+        <line x1="140" y1="20" x2="140" y2="52" />
+      </g>
+      <g class="hangman__figure" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round">
+        <circle data-part="1" cx="140" cy="76" r="24" />
+        <line data-part="2" x1="140" y1="100" x2="140" y2="160" />
+        <line data-part="3" x1="140" y1="115" x2="112" y2="145" />
+        <line data-part="4" x1="140" y1="115" x2="168" y2="145" />
+        <line data-part="5" x1="140" y1="160" x2="115" y2="200" />
+        <line data-part="6" x1="140" y1="160" x2="165" y2="200" />
+      </g>
+    </svg>
     <p class="hangman__lives" data-lives aria-label="Vidas restantes">${'❤️'.repeat(lives)}</p>
     <div class="hangman__word" data-word aria-label="Palabra secreta"></div>
     <p class="hangman__status" data-status aria-live="polite">Elige una letra</p>
     <div class="hangman__alphabet" data-alphabet></div>`;
 
   stage.append(board);
+
+  const parts = [...board.querySelectorAll('[data-part]')];
+
+  function renderDrawing() {
+    const mistakes = Math.max(0, livesMax - lives);
+    const shown = finished && lives <= 0 ? parts.length : Math.min(parts.length, Math.round((mistakes / livesMax) * parts.length));
+    parts.forEach((part, index) => part.classList.toggle('is-visible', index < shown));
+    board.querySelector('.hangman__drawing').setAttribute('aria-label', `Dibujo del ahorcado: ${shown} de ${parts.length} partes`);
+  }
 
   const wordEl = board.querySelector('[data-word]');
   const statusEl = board.querySelector('[data-status]');
@@ -80,6 +105,7 @@ export function mountHangman(stage, game) {
     }
     livesEl.textContent = '❤️'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, livesMax - lives));
     livesEl.setAttribute('aria-label', `Vidas restantes: ${Math.max(0, lives)} de ${livesMax}`);
+    renderDrawing();
     renderWord();
     checkEnd();
   }
@@ -93,6 +119,7 @@ export function mountHangman(stage, game) {
   function end(won) {
     finished = true;
     alphabetEl.querySelectorAll('button').forEach((button) => (button.disabled = true));
+    renderDrawing();
     renderWord();
     const score = won ? lives * 150 + 100 : 0;
     const result = finishGame(game.id, {
@@ -128,6 +155,7 @@ export function mountHangman(stage, game) {
   }
   window.addEventListener('keydown', onKeyDown);
 
+  renderDrawing();
   renderWord();
 
   return {

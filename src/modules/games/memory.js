@@ -7,6 +7,10 @@ import { sfx } from '../ui/sound.js';
 import { navigate } from '../core/router.js';
 import { MEMORY_THEMES, buildDeck } from '../data/memory-themes.js';
 
+/** Board side per phase: 2x2, then 4x4, 6x6 and finally 8x8. */
+const PHASES = [2, 4, 6, 8];
+const TOTAL_PAIRS = PHASES.reduce((sum, side) => sum + (side * side) / 2, 0);
+
 export function mountMemory(stage, game) {
   let activeCountdown = null;
   let activeTimers = [];
@@ -27,22 +31,22 @@ export function mountMemory(stage, game) {
   }
 
   function start(theme) {
-    const { pairs, time } = getDifficulty().memory;
-    const deck = buildDeck(theme, pairs);
-    let flipped = [];
-    let matchedCount = 0;
+    const { time } = getDifficulty().memory;
+    let phaseIndex = 0;
+    let phasePairs = 0;
+    let phaseMatched = 0;
+    let totalMatched = 0;
     let moves = 0;
+    let flipped = [];
     let lockBoard = false;
-    let countdown = null;
+    let deck = [];
     let timers = [];
+    let phaseHeader = null;
+    let grid = null;
 
     stage.innerHTML = '';
 
-    countdown = createCountdown({
-      seconds: time,
-      onFinish: () => end(false),
-    });
-
+    const countdown = createCountdown({ seconds: time, onFinish: () => end(false) });
     const countdownRow = document.createElement('div');
     countdownRow.className = 'countdown-row';
     countdownRow.append(countdown.el);
@@ -52,33 +56,42 @@ export function mountMemory(stage, game) {
     header.className = 'memory-toolbar';
     header.innerHTML = `
       <h2>Tema: ${theme.name}</h2>
-      <p class="memory-toolbar__stat" data-stat="pairs">Parejas: 0/${pairs}</p>
-      <p class="memory-toolbar__stat" data-stat="moves">Movimientos: 0</p>
-      <a class="btn btn--small btn--ghost" href="#/">Salir</a>`;
+      <p class="memory-toolbar__stat" data-stat="phase"></p>
+      <p class="memory-toolbar__stat" data-stat="pairs">Parejas: 0/0</p>
+      <p class="memory-toolbar__stat" data-stat="moves">Movimientos: 0</p>`;
     stage.append(header);
+    phaseHeader = header.querySelector('[data-stat="phase"]');
 
-    const grid = document.createElement('ul');
+    grid = document.createElement('ul');
     grid.className = 'memory-grid';
-    grid.style.setProperty('--cols', columnsFor(deck.length));
     stage.append(grid);
 
-    for (const card of deck) {
-      const item = document.createElement('li');
-      const flipCard = createFlipCard({
-        frontHtml: '<span class="memory-card__cover" aria-hidden="true">?</span>',
-        backHtml: `<img class="memory-card__img" src="${card.src}" alt="${card.alt}" loading="eager" referrerpolicy="no-referrer" decoding="async">`,
-        className: 'memory-card',
-        onToggle: (isFlipped) => handleFlip(flipCard, card, isFlipped),
-      });
-      item.append(flipCard);
-      grid.append(item);
-    }
+    setupPhase();
 
-    function columnsFor(cardCount) {
-      if (cardCount <= 12) return 4;
-      if (cardCount <= 16) return 4;
-      if (cardCount <= 20) return 5;
-      return 6;
+    function setupPhase() {
+      const side = PHASES[phaseIndex];
+      phasePairs = (side * side) / 2;
+      phaseMatched = 0;
+      flipped = [];
+      lockBoard = false;
+      deck = buildDeck(theme, phasePairs);
+
+      grid.innerHTML = '';
+      grid.style.setProperty('--cols', side);
+      phaseHeader.textContent = `Fase ${phaseIndex + 1}/${PHASES.length} · ${side}×${side}`;
+      updateStats();
+
+      for (const card of deck) {
+        const item = document.createElement('li');
+        const flipCard = createFlipCard({
+          frontHtml: '<span class="memory-card__cover" aria-hidden="true">?</span>',
+          backHtml: `<img class="memory-card__img" src="${card.src}" alt="${card.alt}" loading="eager" referrerpolicy="no-referrer" decoding="async">`,
+          className: 'memory-card',
+          onToggle: (isFlipped) => handleFlip(flipCard, card, isFlipped),
+        });
+        item.append(flipCard);
+        grid.append(item);
+      }
     }
 
     function handleFlip(cardEl, card, isFlipped) {
@@ -99,16 +112,17 @@ export function mountMemory(stage, game) {
         moves += 1;
         updateStats();
         const [first, second] = flipped;
-        if (first.card.pairIndex === second.card.pairIndex && first.cardEl !== second.cardEl) {
+        if (first.card.src === second.card.src && first.cardEl !== second.cardEl) {
           first.cardEl.disabled = true;
           second.cardEl.disabled = true;
           first.cardEl.classList.add('is-matched');
           second.cardEl.classList.add('is-matched');
-          matchedCount += 1;
+          phaseMatched += 1;
+          totalMatched += 1;
           flipped = [];
           updateStats();
           sfx.correct();
-          if (matchedCount === deck.length / 2) end(true);
+          if (phaseMatched === phasePairs) completePhase();
         } else {
           lockBoard = true;
           timers.push(setTimeout(() => {
@@ -122,13 +136,26 @@ export function mountMemory(stage, game) {
       }
     }
 
+    function completePhase() {
+      if (phaseIndex === PHASES.length - 1) {
+        end(true);
+        return;
+      }
+      phaseIndex += 1;
+      lockBoard = true;
+      timers.push(setTimeout(() => {
+        sfx.badge();
+        setupPhase();
+      }, 650));
+    }
+
     function unflip(cardEl) {
       cardEl.classList.remove('is-flipped');
       cardEl.setAttribute('aria-pressed', 'false');
     }
 
     function updateStats() {
-      header.querySelector('[data-stat="pairs"]').textContent = `Parejas: ${matchedCount}/${deck.length / 2}`;
+      header.querySelector('[data-stat="pairs"]').textContent = `Parejas: ${phaseMatched}/${phasePairs}`;
       header.querySelector('[data-stat="moves"]').textContent = `Movimientos: ${moves}`;
     }
 
@@ -138,13 +165,13 @@ export function mountMemory(stage, game) {
       timers = [];
       const remainingPct = won ? countdown.remaining / time : 0;
       const score = won
-        ? Math.max(100, 500 + Math.round(remainingPct * 400) - moves * 5)
-        : Math.max(0, matchedCount * 50);
+        ? Math.max(100, 500 + Math.round(remainingPct * 400) - moves * 3)
+        : Math.max(0, totalMatched * 40);
 
       const result = finishGame(game.id, {
         score,
         won,
-        perfect: won && moves === deck.length / 2,
+        perfect: won && moves === TOTAL_PAIRS,
         timeLeftPct: remainingPct,
       });
 
@@ -153,7 +180,8 @@ export function mountMemory(stage, game) {
         won,
         newBest: result.isBest,
         rows: [
-          { label: 'Parejas', value: `${matchedCount}/${deck.length / 2}` },
+          { label: 'Parejas', value: `${totalMatched}/${TOTAL_PAIRS}` },
+          { label: 'Fase alcanzada', value: phaseIndex + 1 },
           { label: 'Movimientos', value: moves },
           { label: 'Dificultad', value: getDifficulty().label },
         ],

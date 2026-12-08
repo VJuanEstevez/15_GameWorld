@@ -2,10 +2,11 @@ const STORAGE_KEY = 'gameworld:v1';
 
 const defaults = {
   profile: { name: 'Jugador', avatar: '🦊' },
-  settings: { difficulty: 'easy', sound: true },
+  settings: { difficulty: 'easy', sound: true, countdown: true, theme: 'light' },
   stats: {},
   achievements: {},
   leaderboard: [],
+  onboarding: { seen: false, completed: false },
 };
 
 let state = load();
@@ -22,6 +23,7 @@ function load() {
       stats: saved.stats ?? {},
       achievements: saved.achievements ?? {},
       leaderboard: Array.isArray(saved.leaderboard) ? saved.leaderboard : [],
+      onboarding: { ...structuredClone(defaults.onboarding), ...(saved.onboarding ?? {}) },
     };
   } catch {
     return structuredClone(defaults);
@@ -97,6 +99,11 @@ export function addScore(gameId, score, playerName) {
   state.leaderboard.push({ gameId, score, playerName, date: Date.now() });
   state.leaderboard.sort((a, b) => b.score - a.score);
   state.leaderboard = state.leaderboard.slice(0, 200);
+  save();
+}
+
+export function setOnboarding(patch) {
+  state.onboarding = { ...state.onboarding, ...patch };
   save();
 }
 

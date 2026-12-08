@@ -9,6 +9,6 @@ export default defineConfig({
   },
   server: {
     port: 5180,
-    strictPort: true
+    strictPort: false
   }
 })

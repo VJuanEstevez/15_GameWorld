@@ -1,13 +1,12 @@
-import { getGameStats, getProfile, resetAll, setProfile, setSettings, getState } from '../core/store.js';
+import { getProfile, resetAll, setProfile, setSettings, getState } from '../core/store.js';
 import { DIFFICULTIES, DIFFICULTY_KEYS } from '../features/difficulty.js';
-import { GAMES } from '../data/games.js';
 import { showModal } from '../ui/modal.js';
 import { showToast } from '../ui/toast.js';
-import { formatDate } from '../core/utils.js';
 
 const AVATARS = ['🦊', '🐼', '🐸', '🦄', '🐯', '🐙', '🚀', '⭐'];
 
 export function mountPanel(outlet) {
+  outlet.classList.add('view-panel');
   outlet.innerHTML = `
     <h1>Panel de control</h1>
     <div class="panel-grid">
@@ -34,18 +33,16 @@ export function mountPanel(outlet) {
           <input type="checkbox" id="sound-toggle" />
           <span>🔊 Efectos de sonido</span>
         </label>
+        <label class="switch">
+          <input type="checkbox" id="countdown-toggle" />
+          <span>⏱️ Jugar con cuenta atrás</span>
+        </label>
         <button type="button" class="btn btn--danger" id="reset-data">🗑️ Borrar todos los datos</button>
-      </section>
-
-      <section class="panel-card" aria-labelledby="panel-stats">
-        <h2 id="panel-stats">📊 Estadísticas</h2>
-        <div data-stats></div>
       </section>
     </div>`;
 
   renderProfileSection(outlet);
   renderSettingsSection(outlet);
-  renderStats(outlet);
 
   outlet.querySelector('#reset-data').addEventListener('click', async () => {
     const confirmed = await showModal({
@@ -94,7 +91,7 @@ function renderProfileSection(outlet) {
 }
 
 function renderSettingsSection(outlet) {
-  const { sound, difficulty } = getState().settings;
+  const { sound, difficulty, countdown } = getState().settings;
 
   const options = outlet.querySelector('.difficulty-options');
   for (const key of DIFFICULTY_KEYS) {
@@ -114,32 +111,8 @@ function renderSettingsSection(outlet) {
   const soundToggle = outlet.querySelector('#sound-toggle');
   soundToggle.checked = sound;
   soundToggle.addEventListener('change', () => setSettings({ sound: soundToggle.checked }));
-}
 
-function renderStats(outlet) {
-  const state = getState();
-  const container = outlet.querySelector('[data-stats]');
-
-  const rows = GAMES.filter((game) => game.engine !== 'wip')
-    .map((game) => {
-      const stats = getGameStats(game.id);
-      return `
-        <tr>
-          <th scope="row">${game.icon} ${game.name}</th>
-          <td>${stats.played}</td>
-          <td>${stats.wins}</td>
-          <td>${stats.best.toLocaleString('es-ES')}</td>
-          <td>${stats.lastPlayed ? formatDate(stats.lastPlayed) : '—'}</td>
-        </tr>`;
-    })
-    .join('');
-
-  container.innerHTML = `
-    <p>🏆 Mejor puntuación total: ${Object.values(state.stats).reduce((sum, stats) => sum + stats.best, 0).toLocaleString('es-ES')}</p>
-    <table class="stats-table">
-      <thead>
-        <tr><th scope="col">Juego</th><th scope="col">Partidas</th><th scope="col">Victorias</th><th scope="col">Récord</th><th scope="col">Última</th></tr>
-      </thead>
-      <tbody>${rows}</tbody>
-    </table>`;
+  const countdownToggle = outlet.querySelector('#countdown-toggle');
+  countdownToggle.checked = countdown !== false;
+  countdownToggle.addEventListener('change', () => setSettings({ countdown: countdownToggle.checked }));
 }

@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-07T00:00:00Z",
+  "title": "Design System: GameWorld",
+  "extensions": {
+    "colorMeta": {
+      "violet": { "role": "primary", "displayName": "Deep Violet", "canonical": "oklch(50% 0.22 275)", "tonalRamp": ["#1e1a4a", "#2d2670", "#3c3396", "#4f46e5", "#7c75f0", "#a9a4f7", "#d4d1fb", "#f0effe"] },
+      "violet-soft": { "role": "primary", "displayName": "Violet Soft", "canonical": "oklch(92% 0.06 275)", "tonalRamp": ["#4f46e5", "#7c75f0", "#a9a4f7", "#d4d1fb", "#e6e2fb", "#f0effe", "#f7f6ff", "#fbfbff"] },
+      "coral": { "role": "accent", "displayName": "Bright Coral", "canonical": "oklch(65% 0.18 20)", "tonalRamp": ["#7a1f1d", "#a82e2b", "#d63d3a", "#ff5e5b", "#ff8a88", "#ffb0ae", "#ffd5d4", "#ffe3e2"] },
+      "amber": { "role": "accent", "displayName": "Sunny Amber", "canonical": "oklch(78% 0.16 85)", "tonalRamp": ["#7a5500", "#a87600", "#d69700", "#ffb400", "#ffc433", "#ffd466", "#ffe599", "#fff3d6"] },
+      "teal": { "role": "secondary", "displayName": "Fresh Teal", "canonical": "oklch(65% 0.14 175)", "tonalRamp": ["#004d47", "#006b63", "#008a80", "#00b8a9", "#33c6bb", "#66d4cb", "#99e2dc", "#d9f5f2"] },
+      "sky": { "role": "accent", "displayName": "Clear Sky", "canonical": "oklch(65% 0.14 230)", "tonalRamp": ["#0f4a7a", "#1a6aa8", "#2386cc", "#2f9ee4", "#58b1ea", "#81c4f0", "#aad7f6", "#dcf0fc"] },
+      "lime": { "role": "accent", "displayName": "Vivid Lime", "canonical": "oklch(65% 0.16 145)", "tonalRamp": ["#234d23", "#316b31", "#408a40", "#5cb85c", "#7dc67d", "#9ed49e", "#bfe2bf", "#e2f4e2"] },
+      "pink": { "role": "accent", "displayName": "Playful Pink", "canonical": "oklch(60% 0.18 350)", "tonalRamp": ["#6b1a3a", "#962552", "#c0306a", "#e84a8a", "#ed6fa2", "#f294b9", "#f7b9d1", "#fde2ee"] },
+      "bg": { "role": "neutral", "displayName": "Warm Canvas", "canonical": "#f7f7fa", "tonalRamp": ["#2d3142", "#6b7280", "#9ca3af", "#d1d5db", "#e5e7eb", "#f0f0f5", "#f7f7fa", "#fbfbfd"] },
+      "surface": { "role": "neutral", "displayName": "Pure Surface", "canonical": "#ffffff", "tonalRamp": ["#d1d5db", "#e5e7eb", "#f0f0f5", "#f7f7fa", "#fafafa", "#fcfcfc", "#fefefe", "#ffffff"] },
+      "border": { "role": "neutral", "displayName": "Soft Border", "canonical": "#f0e4d4", "tonalRamp": ["#a08060", "#b89a7a", "#d0b494", "#e0ccb4", "#eadbc8", "#f0e4d4", "#f5ece0", "#faf5ee"] },
+      "text": { "role": "neutral", "displayName": "Deep Ink", "canonical": "#2d3142", "tonalRamp": ["#0f1119", "#1a1d2a", "#2d3142", "#4a4f62", "#6b7280", "#9ca3af", "#c7cbd4", "#e5e7eb"] },
+      "text-soft": { "role": "neutral", "displayName": "Muted Ink", "canonical": "#6b7280", "tonalRamp": ["#2d3142", "#4a4f62", "#6b7280", "#8a90a0", "#a9aebc", "#c7cbd4", "#e0e2e8", "#f0f1f4"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Page titles and primary headings." },
+      "headline": { "displayName": "Headline", "purpose": "Section and game titles." },
+      "title": { "displayName": "Title", "purpose": "Card names and subtitles." },
+      "body": { "displayName": "Body", "purpose": "General text and controls." },
+      "label": { "displayName": "Label", "purpose": "Tags, metadata and small buttons." }
+    },
+    "shadows": [
+      { "name": "shadow-s", "value": "0 0.125rem 0.5rem rgb(45 49 66 / 0.1)", "purpose": "Cards at rest and badges." },
+      { "name": "shadow-m", "value": "0 0.5rem 1.25rem rgb(45 49 66 / 0.14)", "purpose": "Hovered cards, elevated surfaces and canvas." },
+      { "name": "shadow-l", "value": "0 1rem 2.5rem rgb(45 49 66 / 0.18)", "purpose": "Navigation drawer and modals." }
+    ],
+    "motion": [
+      { "name": "speed-fast", "value": "0.2s", "purpose": "Micro-interactions and hover feedback." },
+      { "name": "speed-normal", "value": "0.45s", "purpose": "Drawer and toast entrances." },
+      { "name": "ease-pop", "value": "cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Default easing for state transitions." }
+    ],
+    "breakpoints": [
+      { "name": "md", "value": "48rem" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main call-to-action: violet pill with white text and hover lift.",
+      "html": "<button class=\"ds-btn-primary\">JUGAR</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.5rem 1.5rem; border: none; border-radius: 62.4375rem; font-family: 'Nunito', system-ui, sans-serif; font-weight: 700; cursor: pointer; color: #ffffff; background-color: #4f46e5; transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s; } .ds-btn-primary:hover { transform: translateY(-0.125rem); box-shadow: 0 0.5rem 1.25rem rgb(45 49 66 / 0.14); } .ds-btn-primary:active { transform: translateY(0); } .ds-btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Soft violet pill for secondary actions.",
+      "html": "<button class=\"ds-btn-secondary\">VER MÁS</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.5rem 1.5rem; border: none; border-radius: 62.4375rem; font-family: 'Nunito', system-ui, sans-serif; font-weight: 700; cursor: pointer; color: #4f46e5; background-color: #e6e2fb; transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1); } .ds-btn-secondary:hover { transform: translateY(-0.125rem); }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Transparent pill with violet outline.",
+      "html": "<button class=\"ds-btn-ghost\">CANCELAR</button>",
+      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.5rem 1.5rem; border: 0.125rem solid #4f46e5; border-radius: 62.4375rem; font-family: 'Nunito', system-ui, sans-serif; font-weight: 700; cursor: pointer; color: #4f46e5; background-color: transparent; transition: background-color 0.2s; } .ds-btn-ghost:hover { background-color: #e6e2fb; }"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Red pill for destructive actions.",
+      "html": "<button class=\"ds-btn-danger\">ELIMINAR</button>",
+      "css": ".ds-btn-danger { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.5rem 1.5rem; border: none; border-radius: 62.4375rem; font-family: 'Nunito', system-ui, sans-serif; font-weight: 700; cursor: pointer; color: #ffffff; background-color: #d64545; transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1); } .ds-btn-danger:hover { transform: translateY(-0.125rem); }"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "White rounded surface with soft shadow.",
+      "html": "<article class=\"ds-card\"><h3 class=\"ds-card__title\">Memoria</h3><p class=\"ds-card__text\">Empareja las cartas y gana insignias.</p></article>",
+      "css": ".ds-card { background-color: #ffffff; color: #2d3142; border-radius: 1rem; padding: 1.5rem; box-shadow: 0 0.125rem 0.5rem rgb(45 49 66 / 0.1); font-family: 'Nunito', system-ui, sans-serif; } .ds-card__title { font-family: 'Baloo 2', 'Nunito', system-ui, sans-serif; font-size: 1.2rem; font-weight: 700; margin-bottom: 0.5rem; } .ds-card__text { font-size: 1rem; color: #6b7280; }"
+    },
+    {
+      "name": "Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Text field with soft border and violet focus.",
+      "html": "<div class=\"ds-field\"><label class=\"ds-field__label\">Nombre</label><input class=\"ds-input\" type=\"text\" placeholder=\"Tu nombre\" /></div>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 0.25rem; } .ds-field__label { font-weight: 700; font-size: 0.9rem; } .ds-input { font-family: 'Nunito', system-ui, sans-serif; padding: 0.5rem 0.75rem; border: 0.125rem solid #f0e4d4; border-radius: 0.5rem; background-color: #ffffff; color: #2d3142; font-size: 1rem; } .ds-input:focus-visible { border-color: #4f46e5; outline: none; }"
+    },
+    {
+      "name": "Modal",
+      "kind": "card",
+      "refersTo": "modal",
+      "description": "Centered dialog with large shadow and backdrop.",
+      "html": "<dialog class=\"ds-modal\" open><div class=\"ds-modal__card\"><h3 class=\"ds-modal__title\">Confirmar</h3><p class=\"ds-modal__text\">¿Seguro que quieres salir?</p><div class=\"ds-modal__actions\"><button class=\"ds-btn-ghost\">Cancelar</button><button class=\"ds-btn-primary\">Salir</button></div></div></dialog>",
+      "css": ".ds-modal { border: none; border-radius: 1rem; padding: 0; box-shadow: 0 1rem 2.5rem rgb(45 49 66 / 0.18); max-width: 28rem; width: calc(100vw - 2rem); } .ds-modal::backdrop { background: rgb(45 49 66 / 0.5); } .ds-modal__card { display: flex; flex-direction: column; gap: 1rem; padding: 1.25rem; } .ds-modal__title { font-family: 'Baloo 2', 'Nunito', system-ui, sans-serif; font-size: 1.35rem; font-weight: 700; } .ds-modal__text { color: #6b7280; } .ds-modal__actions { display: flex; justify-content: flex-end; gap: 0.5rem; }"
+    },
+    {
+      "name": "Badge",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "Achievement card with amber accent when unlocked.",
+      "html": "<div class=\"ds-badge ds-badge--unlocked\"><span class=\"ds-badge__icon\">🏆</span><span class=\"ds-badge__title\">Maestro</span><span class=\"ds-badge__desc\">Gana 10 partidas</span></div>",
+      "css": ".ds-badge { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; padding: 1rem; background-color: #ffffff; border: 0.125rem solid #f0e4d4; border-radius: 1rem; text-align: center; box-shadow: 0 0.125rem 0.5rem rgb(45 49 66 / 0.1); font-family: 'Nunito', system-ui, sans-serif; } .ds-badge--unlocked { border-color: #ffb400; background: linear-gradient(160deg, #fff3d6, #ffffff); } .ds-badge__icon { font-size: 2.25rem; line-height: 1; } .ds-badge__title { font-family: 'Baloo 2', 'Nunito', system-ui, sans-serif; font-weight: 700; } .ds-badge__desc { font-size: 0.9rem; color: #6b7280; }"
+    },
+    {
+      "name": "Toast",
+      "kind": "card",
+      "refersTo": "toast",
+      "description": "Dark floating notification.",
+      "html": "<div class=\"ds-toast\">¡Nueva insignia desbloqueada!</div>",
+      "css": ".ds-toast { display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1rem; border-radius: 1rem; background-color: #2d3142; color: #ffffff; font-family: 'Nunito', system-ui, sans-serif; font-weight: 700; box-shadow: 0 0.5rem 1.25rem rgb(45 49 66 / 0.14); }"
+    },
+    {
+      "name": "Tag",
+      "kind": "chip",
+      "refersTo": "tag",
+      "description": "Small violet pill for labels.",
+      "html": "<span class=\"ds-tag\">Nuevo</span>",
+      "css": ".ds-tag { display: inline-block; padding: 0.125rem 0.75rem; border-radius: 62.4375rem; font-size: 0.8rem; font-weight: 700; background-color: #e6e2fb; color: #4f46e5; font-family: 'Nunito', system-ui, sans-serif; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Joyful Playground",
+    "overview": "GameWorld es una zona de juegos educativos y de entretenimiento que se siente como un patio de recreo: colorida, acogedora y llena de energía, pero ordenada. La personalidad es cercana y educativa, pensada para un público general que juega sin registro ni instalación, tanto en escritorio como en móvil. La densidad es media: hay mucho contenido (14 juegos), pero cada pantalla se presenta con aire, tarjetas espaciosas y tipografía grande y legible. La estética evita el minimalismo frío y el aspecto corporativo: prevalecen las esquinas redondeadas, las sombras suaves, los gradientes suaves y una paleta de siete acentos alegres sobre un fondo neutro casi blanco. El texto se mantiene oscuro y de alto contraste sobre fondos claros para cumplir WCAG AA.",
+    "keyCharacteristics": [
+      "Paleta de siete acentos alegres (violeta, coral, ámbar, teal, sky, lima, rosa) sobre fondo neutro #f7f7fa.",
+      "Tipografía display Baloo 2 (redondeada, amigable) para títulos y Nunito para cuerpo.",
+      "Esquinas redondeadas en toda la interfaz (8px / 16px / 28px, píldora para botones).",
+      "Sombras suaves y difusas; elevación moderada que aparece en hover y superficies destacadas.",
+      "Movimiento alegre con easing \"pop\" (cubic-bezier(0.22, 1, 0.36, 1)).",
+      "Accesibilidad primero: foco visible violeta, elementos semánticos nativos, soporte de movimiento reducido."
+    ],
+    "rules": [
+      { "name": "The One Voice Rule", "body": "El violeta principal es el único acento de acción; los demás colores expresan estado (éxito, error, advertencia), no jerarquía de interacción.", "section": "colors" },
+      { "name": "The Rounded Type Rule", "body": "Los títulos siempre usan la fuente display; el cuerpo nunca la usa. No mezclar pesos arbitrarios.", "section": "typography" },
+      { "name": "The Flat-By-Default Rule", "body": "Las superficies son planas en reposo; las sombras aparecen solo como respuesta a estado (hover, elevación, foco).", "section": "elevation" }
+    ],
+    "dos": [
+      "Do usar el violeta principal como único color de acción; los demás acentos expresan estado.",
+      "Do mantener esquinas redondeadas en todos los elementos interactivos.",
+      "Do usar elementos semánticos nativos (dialog, nav, button) antes que ARIA.",
+      "Do mantener foco visible violeta de 0.2rem con offset 0.15rem.",
+      "Do respetar prefers-reduced-motion con animaciones de 0.15s."
+    ],
+    "donts": [
+      "Don't usar Tailwind ni frameworks CSS; solo CSS nativo con variables.",
+      "Don't introducir nuevos acentos fuera de la paleta establecida.",
+      "Don't usar sombras en reposo en superficies planas.",
+      "Don't usar esquinas afiladas en botones o tarjetas.",
+      "Don't fabricar testimonios, métricas o case studies."
+    ]
+  }
+}

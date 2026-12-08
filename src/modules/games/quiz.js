@@ -14,11 +14,31 @@ export function mountQuiz(stage, game, dataset) {
   let feedbackTimer = null;
   let countdown = null;
 
-  start();
+  if (dataset.categories?.length) {
+    renderCategoryPicker();
+  } else {
+    start();
+  }
 
-  function start() {
+  function renderCategoryPicker() {
+    stage.innerHTML = '';
+    const wrap = document.createElement('div');
+    wrap.className = 'memory-themes quiz-categories';
+    wrap.innerHTML = '<h2>Elige un juego de palabras</h2>';
+    for (const category of dataset.categories) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'btn btn--secondary';
+      button.textContent = category.name;
+      button.addEventListener('click', () => start(category.id));
+      wrap.append(button);
+    }
+    stage.append(wrap);
+  }
+
+  function start(categoryId) {
     session = {
-      questions: dataset.buildQuestions(difficulty.rounds, difficulty.baseOptions),
+      questions: dataset.buildQuestions(difficulty.rounds, difficulty.baseOptions, categoryId),
       index: 0,
       score: 0,
       correct: 0,
@@ -99,27 +119,36 @@ export function mountQuiz(stage, game, dataset) {
   }
 
   function buildCluesBlock(question) {
+    const clues = question.media.clues ?? [];
     const block = document.createElement('div');
     block.className = 'quiz-clue';
     block.innerHTML = `
       <ul class="quiz-clue__list" style="list-style:none;padding:0">
-        <li class="quiz-clue__item">Pista 1: ${question.media.clues[0]}</li>
-      </ul>
-      <button type="button" class="btn btn--small btn--ghost quiz-clue__more">💡 Pista adicional (−5 s)</button>`;
-    block.querySelector('.quiz-clue__more').addEventListener('click', (event) => {
-      const shown = block.querySelectorAll('.quiz-clue__item').length;
-      const clue = question.media.clues[shown];
-      if (!clue) {
-        event.target.disabled = true;
-        return;
-      }
-      const item = document.createElement('li');
-      item.className = 'quiz-clue__item';
-      item.textContent = `Pista ${shown + 1}: ${clue}`;
-      block.querySelector('ul').append(item);
-      countdown.addPenalty(5);
-      if (shown + 1 >= question.media.clues.length) event.target.disabled = true;
-    });
+        <li class="quiz-clue__item">Pista 1: ${clues[0] ?? ''}</li>
+      </ul>`;
+
+    // Only offer the extra-clue button when there is actually another clue.
+    if (clues.length > 1) {
+      const moreButton = document.createElement('button');
+      moreButton.type = 'button';
+      moreButton.className = 'btn btn--small btn--ghost quiz-clue__more';
+      moreButton.textContent = '💡 Pista adicional (−5 s)';
+      moreButton.addEventListener('click', () => {
+        const shown = block.querySelectorAll('.quiz-clue__item').length;
+        const clue = clues[shown];
+        if (!clue) {
+          moreButton.disabled = true;
+          return;
+        }
+        const item = document.createElement('li');
+        item.className = 'quiz-clue__item';
+        item.textContent = `Pista ${shown + 1}: ${clue}`;
+        block.querySelector('ul').append(item);
+        countdown?.addPenalty(5);
+        if (shown + 1 >= clues.length) moreButton.disabled = true;
+      });
+      block.append(moreButton);
+    }
     return block;
   }
 
@@ -136,7 +165,11 @@ export function mountQuiz(stage, game, dataset) {
       img.src = question.media.src;
       img.alt = question.media.alt;
       img.loading = 'eager';
+      img.decoding = 'async';
+      media.classList.add('quiz-media--loading');
+      img.addEventListener('load', () => media.classList.remove('quiz-media--loading'));
       img.addEventListener('error', () => {
+        media.classList.remove('quiz-media--loading');
         media.innerHTML = '<p class="quiz-media__emoji" role="img" aria-label="Imagen no disponible">🖼️</p>';
       });
       media.append(img);
@@ -188,7 +221,6 @@ export function mountQuiz(stage, game, dataset) {
     session.timeLeftSum += Math.max(0, countdown.remaining);
     session.timeTotalSum += currentRoundConfig().time;
 
-    headerStatsUpdate();
     if (question.fact) {
       const fact = document.createElement('p');
       fact.className = 'quiz-fact';
@@ -197,11 +229,6 @@ export function mountQuiz(stage, game, dataset) {
     }
 
     feedbackTimer = setTimeout(nextQuestion, question.fact ? 2600 : 1300);
-  }
-
-  function headerStatsUpdate() {
-    const stats = stage.querySelector('.quiz-topbar__stats');
-    if (stats) stats.innerHTML = `<span title="Puntuación">⭐ ${session.score}</span><span title="Racha de aciertos">🔥 ${session.streak}</span>`;
   }
 
   function nextQuestion() {

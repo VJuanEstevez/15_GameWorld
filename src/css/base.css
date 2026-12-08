@@ -21,10 +21,8 @@ body {
   line-height: 1.5;
   color: var(--clr-text);
   background-color: var(--clr-bg);
-  background-image:
-    radial-gradient(circle at 8% 12%, var(--clr-amber-soft) 0 12rem, transparent 12rem),
-    radial-gradient(circle at 92% 8%, var(--clr-teal-soft) 0 14rem, transparent 14rem),
-    radial-gradient(circle at 50% 105%, var(--clr-violet-soft) 0 18rem, transparent 18rem);
+  background-image: var(--grad-page);
+  background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -68,6 +66,19 @@ main {
 
 main:focus {
   outline: none;
+}
+
+/* Visually hidden but available to assistive tech. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* Skip link */
@@ -158,6 +169,7 @@ main:focus {
   border: none;
   border-radius: 0;
   background-color: var(--clr-surface);
+  background-image: var(--grad-surface);
   color: var(--clr-text);
   box-shadow: var(--shadow-l);
   overflow-y: auto;
@@ -186,8 +198,17 @@ main:focus {
 }
 
 .nav-drawer__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   font-family: var(--font-display);
   font-size: 1.35rem;
+}
+
+.nav-drawer__logo {
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
 }
 
 .nav-drawer__close {
@@ -211,10 +232,18 @@ main:focus {
 }
 
 .nav-drawer__body .nav-list a {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-m);
   font-size: 1.05rem;
+}
+
+.nav-list__icon {
+  width: 1.35rem;
+  height: 1.35rem;
+  flex-shrink: 0;
 }
 
 .nav-list {
@@ -226,7 +255,9 @@ main:focus {
 }
 
 .nav-list a {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
   padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-pill);
   color: var(--clr-text);
@@ -249,7 +280,7 @@ main:focus {
   align-items: center;
   align-self: flex-start;
   gap: var(--space-2);
-  margin-bottom: var(--space-4);
+  margin-top: var(--space-4);
   padding: var(--space-1) var(--space-3);
   background-color: var(--clr-amber-soft);
   border: 0.125rem solid var(--clr-amber);
@@ -263,6 +294,21 @@ main:focus {
   border-top: 0.125rem solid var(--clr-border);
 }
 
+.nav-drawer__theme {
+  margin-top: var(--space-4);
+}
+
+:root[data-theme='dark'] .nav-toggle,
+:root[data-theme='dark'] .nav-drawer__close,
+:root[data-theme='dark'] .nav-list a:hover {
+  color: #cfc9ff;
+}
+
+:root[data-theme='dark'] .nav-toggle,
+:root[data-theme='dark'] .nav-drawer__close {
+  border-color: #cfc9ff;
+}
+
 /* Footer */
 .site-footer {
   padding: var(--space-4);
@@ -271,13 +317,46 @@ main:focus {
   font-size: 0.9rem;
 }
 
-/* Reduced motion */
+/* Desktop: the drawer is a permanently visible sidebar. */
+@media (min-width: 60rem) {
+  body {
+    padding-inline-start: min(20rem, 85vw);
+  }
+
+  .nav-drawer {
+    border-inline-end: 0.125rem solid var(--clr-border);
+    box-shadow: var(--shadow-s);
+  }
+
+  .nav-drawer[open] {
+    animation: none;
+  }
+
+  .nav-drawer::backdrop {
+    background: transparent;
+  }
+
+  .nav-drawer__close,
+  .nav-toggle {
+    display: none;
+  }
+}
+
+/* [hidden] must win over the component display rules. */
+.nav-toggle[hidden] {
+  display: none;
+}
+
+/* Reduced motion: keep feedback but make it quick and non-bouncy. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    animation-duration: 0.01s !important;
-    transition-duration: 0.01s !important;
+    animation-duration: 0.15s !important;
+    transition-duration: 0.15s !important;
     scroll-behavior: auto !important;
+  }
+  .flip-card__inner {
+    transition: none !important;
   }
 }

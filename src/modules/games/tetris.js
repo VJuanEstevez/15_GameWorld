@@ -35,8 +35,10 @@ export function mountTetris(stage, game) {
   let nextPieceKey = randomPieceKey();
   let score = 0;
   let lines = 0;
-  let level = 1;
-  let speed = startSpeed;
+  let phase = 1;
+  let rowsThisPhase = 0;
+  let rowsTarget = rowsForPhase(phase);
+  let speed = speedForPhase(phase);
   let dropTimer = 0;
   let lastTime = 0;
   let animationId = null;
@@ -45,44 +47,54 @@ export function mountTetris(stage, game) {
   let keyHandler = null;
 
   stage.innerHTML = `
+    <header class="home__header">
+      <h1>Tetris</h1>
+    </header>
+    <div class="tetris-status" aria-live="polite">
+      <p class="tetris-status__item" data-stat="phase">Fase 1</p>
+      <p class="tetris-status__item" data-stat="rows">Filas: 0/${rowsTarget}</p>
+      <p class="tetris-status__item" data-stat="speed">Velocidad: normal</p>
+    </div>
     <div class="arcade-layout">
       <div class="arcade-canvas-wrap" data-canvas-wrap></div>
-      <aside class="arcade-sidebar">
-        <p class="memory-toolbar__stat" data-stat="score">⭐ 0</p>
-        <p class="memory-toolbar__stat" data-stat="lines">🧱 Líneas: 0</p>
-        <p class="memory-toolbar__stat" data-stat="level">🚀 Nivel: 1</p>
-        <p class="memory-toolbar__stat" data-stat="next">➡️ Siguiente: ${nextPieceKey}</p>
-        <p class="memory-toolbar__stat" data-stat="speed">⚡ Velocidad</p>
-        <section class="arcade-controls">
-          <h2 class="arcade-controls__title">Controles</h2>
-          <ul class="arcade-controls__list">
-            <li><span class="arcade-controls__keys"><kbd>←</kbd><kbd>→</kbd></span>Mover</li>
-            <li><span class="arcade-controls__keys"><kbd>↑</kbd><kbd>X</kbd></span>Rotar</li>
-            <li><span class="arcade-controls__keys"><kbd>↓</kbd></span>Bajar</li>
-            <li><span class="arcade-controls__keys"><kbd>Espacio</kbd></span>Caída rápida</li>
-            <li><span class="arcade-controls__keys"><kbd>⏸️</kbd></span>Pausa</li>
-          </ul>
-        </section>
-        <button type="button" class="btn btn--small btn--ghost" data-action="pause">⏸️ Pausa</button>
-        <a class="btn btn--small btn--ghost" href="#/">🏠 Salir</a>
-      </aside>
     </div>
     <div class="arcade-touch" aria-label="Controles táctiles">
       <button type="button" class="btn" data-action="left">◀</button>
-      <button type="button" class="btn" data-action="rotate">🔄</button>
+      <button type="button" class="btn" data-action="rotate">↻</button>
       <button type="button" class="btn" data-action="right">▶</button>
-      <button type="button" class="btn btn--success" data-action="drop">⬇️</button>
+      <button type="button" class="btn btn--success" data-action="drop">⬇</button>
+      <button type="button" class="btn btn--secondary" data-action="pause">Pausa</button>
     </div>`;
 
-  stage.querySelector('[data-canvas-wrap]').append(canvas);
-  const stats = {
-    score: stage.querySelector('[data-stat="score"]'),
-    lines: stage.querySelector('[data-stat="lines"]'),
-    level: stage.querySelector('[data-stat="level"]'),
-    next: stage.querySelector('[data-stat="next"]'),
+  const canvasWrap = stage.querySelector('[data-canvas-wrap]');
+  canvasWrap.append(canvas);
+  const pauseOverlay = document.createElement('div');
+  pauseOverlay.className = 'arcade-pause-overlay';
+  pauseOverlay.setAttribute('aria-hidden', 'true');
+  pauseOverlay.innerHTML = '<span>⏸️ Pausa</span>';
+  pauseOverlay.hidden = true;
+  canvasWrap.append(pauseOverlay);
+  const pauseButton = stage.querySelector('[data-action="pause"]');
+  const status = {
+    phase: stage.querySelector('[data-stat="phase"]'),
+    rows: stage.querySelector('[data-stat="rows"]'),
     speed: stage.querySelector('[data-stat="speed"]'),
   };
-  const pauseButton = stage.querySelector('[data-action="pause"]');
+
+  function rowsForPhase(value) {
+    return 5 + (value - 1) * 3;
+  }
+
+  function speedForPhase(value) {
+    return Math.max(120, startSpeed - (value - 1) * 90);
+  }
+
+  function updateStatus() {
+    status.phase.textContent = `Fase ${phase}`;
+    status.rows.textContent = `Filas: ${rowsThisPhase}/${rowsTarget}`;
+    const speedLabel = speed >= 600 ? 'normal' : speed >= 350 ? 'rápida' : 'muy rápida';
+    status.speed.textContent = `Velocidad: ${speedLabel}`;
+  }
 
   keyHandler = (event) => {
     if (!running) return;
@@ -110,7 +122,6 @@ export function mountTetris(stage, game) {
   function spawn() {
     const key = nextPieceKey;
     nextPieceKey = randomPieceKey();
-    stats.next.textContent = `➡️ Siguiente: ${nextPieceKey}`;
     const shape = PIECES[key].blocks.map((row) => [...row]);
     piece = {
       key,
@@ -191,29 +202,26 @@ export function mountTetris(stage, game) {
       board.unshift(Array.from({ length: COLS }, () => null));
     }
     lines += clearedRows.length;
-    score += clearedRows.length * 100 * level;
-    const newLevel = Math.floor(lines / 5) + 1;
-    if (newLevel > level) {
-      level = newLevel;
-      speed = Math.max(120, startSpeed - (level - 1) * 70);
+    score += clearedRows.length * 100 * phase;
+    rowsThisPhase += clearedRows.length;
+    if (rowsThisPhase >= rowsTarget) {
+      // Phase complete: faster falling speed and a bigger rows goal.
+      phase += 1;
+      rowsThisPhase = 0;
+      rowsTarget = rowsForPhase(phase);
+      speed = speedForPhase(phase);
       sfx.badge();
     } else {
       sfx.correct();
     }
-    updateStats();
-  }
-
-  function updateStats() {
-    stats.score.textContent = `⭐ ${score.toLocaleString('es-ES')}`;
-    stats.lines.textContent = `🧱 Líneas: ${lines}`;
-    stats.level.textContent = `🚀 Nivel: ${level}`;
-    stats.speed.textContent = `⚡ Velocidad: ${level > 1 ? '↑' : '—'}`;
+    updateStatus();
   }
 
   function togglePause() {
     if (finished) return;
     running = !running;
-    pauseButton.textContent = running ? '⏸️ Pausa' : '▶️ Reanudar';
+    pauseButton.textContent = running ? 'Pausa' : 'Reanudar';
+    pauseOverlay.hidden = running;
     if (running) {
       lastTime = performance.now();
       animationId = requestAnimationFrame(loop);
@@ -271,7 +279,7 @@ export function mountTetris(stage, game) {
     const result = finishGame(game.id, {
       score,
       won,
-      timeLeftPct: won ? Math.min(1, level / 5) : 0,
+      timeLeftPct: won ? Math.min(1, phase / 5) : 0,
     });
 
     renderResults(stage, game, {
@@ -280,13 +288,13 @@ export function mountTetris(stage, game) {
       newBest: result.isBest,
       rows: [
         { label: 'Líneas', value: lines },
-        { label: 'Nivel alcanzado', value: level },
+        { label: 'Fase alcanzada', value: phase },
         { label: 'Dificultad', value: getDifficulty().label },
       ],
     }, result.unlocked, { onReplay: () => navigate(`/game/${game.id}`) });
   }
 
-  updateStats();
+  updateStatus();
   spawn();
   draw();
   running = true;

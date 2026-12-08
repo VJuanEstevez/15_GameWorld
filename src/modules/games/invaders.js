@@ -42,34 +42,48 @@ export function mountInvaders(stage, game) {
     <div class="arcade-layout">
       <div class="arcade-canvas-wrap" data-canvas-wrap></div>
       <aside class="arcade-sidebar">
-        <p class="memory-toolbar__stat" data-stat="score">⭐ 0</p>
-        <p class="memory-toolbar__stat" data-stat="wave">👾 Oleada: 1</p>
-        <p class="memory-toolbar__stat" data-stat="lives">❤️❤️❤️</p>
+        <div class="arcade-sidebar__hero">
+          <span class="arcade-sidebar__label">Puntuación</span>
+          <strong class="arcade-sidebar__score" data-stat="score">0</strong>
+        </div>
+        <div class="arcade-sidebar__stats">
+          <p class="memory-toolbar__stat" data-stat="wave">Oleada: 1</p>
+          <p class="memory-toolbar__stat" data-stat="lives">Vidas: ❤️❤️❤️</p>
+        </div>
         <section class="arcade-controls">
           <h2 class="arcade-controls__title">Controles</h2>
           <ul class="arcade-controls__list">
-            <li><span class="arcade-controls__keys"><kbd>←</kbd><kbd>→</kbd></span>Mover</li>
-            <li><span class="arcade-controls__keys"><kbd>Espacio</kbd></span>Disparar</li>
-            <li><span class="arcade-controls__keys"><kbd>⏸️</kbd></span>Pausa</li>
+            <li><kbd>←</kbd><kbd>→</kbd> Mover</li>
+            <li><kbd>Espacio</kbd> Disparar</li>
+            <li><kbd>P</kbd> Pausa</li>
           </ul>
         </section>
-        <button type="button" class="btn btn--small btn--ghost" data-action="pause">⏸️ Pausa</button>
-        <a class="btn btn--small btn--ghost" href="#/">🏠 Salir</a>
+        <div class="arcade-sidebar__actions">
+          <button type="button" class="btn btn--secondary" data-action="pause">Pausa</button>
+        </div>
       </aside>
     </div>
     <div class="arcade-touch" aria-label="Controles táctiles">
       <button type="button" class="btn" data-action="left">◀</button>
-      <button type="button" class="btn btn--success" data-action="fire">🔥 Disparar</button>
+      <button type="button" class="btn btn--success" data-action="fire">Disparar</button>
       <button type="button" class="btn" data-action="right">▶</button>
+      <button type="button" class="btn btn--secondary" data-action="pause">Pausa</button>
     </div>`;
 
-  stage.querySelector('[data-canvas-wrap]').append(canvas);
+  const canvasWrap = stage.querySelector('[data-canvas-wrap]');
+  canvasWrap.append(canvas);
+  const pauseOverlay = document.createElement('div');
+  pauseOverlay.className = 'arcade-pause-overlay';
+  pauseOverlay.setAttribute('aria-hidden', 'true');
+  pauseOverlay.innerHTML = '<span>Pausa</span>';
+  pauseOverlay.hidden = true;
+  canvasWrap.append(pauseOverlay);
   const stats = {
     score: stage.querySelector('[data-stat="score"]'),
     wave: stage.querySelector('[data-stat="wave"]'),
     lives: stage.querySelector('[data-stat="lives"]'),
   };
-  const pauseButton = stage.querySelector('[data-action="pause"]');
+  const pauseButtons = stage.querySelectorAll('[data-action="pause"]');
 
   function spawnWave() {
     aliens = [];
@@ -87,13 +101,14 @@ export function mountInvaders(stage, game) {
       }
     }
     direction = 1;
-    stats.wave.textContent = `👾 Oleada: ${wave}`;
+    updateStats();
   }
 
   keyDownHandler = (event) => {
     if (['ArrowLeft', 'ArrowRight', ' '].includes(event.key)) event.preventDefault();
     keys.add(event.key);
     if (event.key === ' ') shoot();
+    if (!event.repeat && event.key.toLowerCase() === 'p') togglePause();
   };
   keyUpHandler = (event) => keys.delete(event.key);
   window.addEventListener('keydown', keyDownHandler);
@@ -102,7 +117,7 @@ export function mountInvaders(stage, game) {
   const holdLeft = startHold('[data-action="left"]', () => keys.add('ArrowLeft'), () => keys.delete('ArrowLeft'));
   const holdRight = startHold('[data-action="right"]', () => keys.add('ArrowRight'), () => keys.delete('ArrowRight'));
   stage.querySelector('[data-action="fire"]').addEventListener('click', () => running && shoot());
-  pauseButton.addEventListener('click', togglePause);
+  pauseButtons.forEach((button) => button.addEventListener('click', togglePause));
 
   function startHold(selector, onPress, onRelease) {
     const button = stage.querySelector(selector);
@@ -125,7 +140,8 @@ export function mountInvaders(stage, game) {
   function togglePause() {
     if (finished) return;
     running = !running;
-    pauseButton.textContent = running ? '⏸️ Pausa' : '▶️ Reanudar';
+    pauseButtons.forEach((button) => (button.textContent = running ? 'Pausa' : 'Reanudar'));
+    pauseOverlay.hidden = running;
     if (running) {
       lastTime = performance.now();
       animationId = requestAnimationFrame(loop);
@@ -208,8 +224,9 @@ export function mountInvaders(stage, game) {
   }
 
   function updateStats() {
-    stats.score.textContent = `⭐ ${score.toLocaleString('es-ES')}`;
-    stats.lives.textContent = '❤️'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, LIVES_START - lives));
+    stats.score.textContent = score.toLocaleString('es-ES');
+    stats.wave.textContent = `Oleada: ${wave}`;
+    stats.lives.textContent = `Vidas: ${'❤️'.repeat(Math.max(0, lives))}${'🖤'.repeat(Math.max(0, LIVES_START - lives))}`;
   }
 
   function draw() {

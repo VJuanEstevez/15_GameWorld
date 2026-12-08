@@ -36,8 +36,7 @@ export function mountPuzzle(stage, game) {
   header.className = 'memory-toolbar';
   header.innerHTML = `
     <h2>Coloca cada bandera en su país</h2>
-    <p class="memory-toolbar__stat" data-stat="solved">🧩 Colocadas: 0/${items}</p>
-    <a class="btn btn--small btn--ghost" href="#/">🏠 Salir</a>`;
+    <p class="memory-toolbar__stat" data-stat="solved">🧩 Colocadas: 0/${items}</p>`;
   stage.append(header);
 
   // Drop zones (country names)
@@ -85,7 +84,7 @@ export function mountPuzzle(stage, game) {
     flagEl.dataset.country = flag.code;
     flagEl.setAttribute('aria-label', 'Bandera misteriosa sin colocar');
     flagEl.setAttribute('aria-pressed', 'false');
-    flagEl.innerHTML = `<img src="https://flagcdn.com/w160/${flag.code}.png" alt="" draggable="false">`;
+    flagEl.innerHTML = `<img src="https://flagcdn.com/w160/${flag.code}.png" alt="Bandera de ${flag.name}" loading="lazy" decoding="async" draggable="false">`;
     flagEl.addEventListener('dragstart', (event) => {
       event.dataTransfer.setData('text/plain', flag.code);
       event.dataTransfer.effectAllowed = 'move';
@@ -116,7 +115,7 @@ export function mountPuzzle(stage, game) {
     if (zoneEl.dataset.country === code) {
       zoneEl.dataset.solved = 'true';
       const slot = zoneEl.querySelector('.puzzle-zone__slot');
-      slot.innerHTML = `<img src="https://flagcdn.com/w160/${code}.png" alt="Bandera colocada">`;
+      slot.innerHTML = `<img src="https://flagcdn.com/w160/${code}.png" alt="Bandera colocada" loading="lazy" decoding="async">`;
       zoneEl.classList.add('puzzle-zone--solved');
       flagEl.disabled = true;
       flagEl.classList.add('puzzle-flag--used');

@@ -7,7 +7,7 @@
   --clr-amber-soft: #fff3d6;
   --clr-teal: #00b8a9;
   --clr-teal-soft: #d9f5f2;
-  --clr-violet: #6c5ce7;
+  --clr-violet: #4f46e5;
   --clr-violet-soft: #e6e2fb;
   --clr-sky: #2f9ee4;
   --clr-sky-soft: #dcf0fc;
@@ -16,13 +16,20 @@
   --clr-pink: #e84a8a;
   --clr-pink-soft: #fde2ee;
 
-  --clr-bg: #fff8ef;
+  --clr-bg: #f7f7fa;
   --clr-surface: #ffffff;
   --clr-border: #f0e4d4;
   --clr-text: #2d3142;
   --clr-text-soft: #6b7280;
   --clr-danger: #d64545;
   --clr-success: #2e9e5b;
+  --clr-rank-gold: #b8860b;
+  --clr-rank-silver: #7a8391;
+  --clr-rank-bronze: #a05a2c;
+  --clr-grid: #d8d2c6;
+  --clr-canvas-dark: #1c1c2e;
+  --clr-on-accent: #ffffff;
+  --clr-track: #eeeae3;
 
   /* Typography */
   --font-body: 'Nunito', system-ui, sans-serif;
@@ -44,6 +51,15 @@
   --radius-l: 1.75rem;
   --radius-pill: 62.4375rem;
 
+  /* Gradients */
+  --grad-page: linear-gradient(180deg, #ffffff 0%, var(--clr-bg) 45%);
+  --grad-surface: linear-gradient(160deg, #ffffff 0%, #f5f3ff 100%);
+  --grad-primary: linear-gradient(135deg, #6a5cf0 0%, var(--clr-violet) 100%);
+  --grad-secondary: linear-gradient(135deg, var(--clr-violet-soft) 0%, var(--clr-teal-soft) 100%);
+  --grad-success: linear-gradient(135deg, #2fd0c1 0%, var(--clr-teal) 100%);
+  --grad-danger: linear-gradient(135deg, #e86a6a 0%, var(--clr-danger) 100%);
+  --grad-hero: linear-gradient(135deg, var(--clr-violet-soft) 0%, var(--clr-teal-soft) 55%, var(--clr-amber-soft) 100%);
+
   /* Shadows */
   --shadow-s: 0 0.125rem 0.5rem rgb(45 49 66 / 0.1);
   --shadow-m: 0 0.5rem 1.25rem rgb(45 49 66 / 0.14);
@@ -52,5 +68,34 @@
   /* Motion */
   --speed-fast: 0.2s;
   --speed-normal: 0.45s;
-  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-pop: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Dark theme: same hues, deep surfaces and inverted text. */
+:root[data-theme='dark'] {
+  --clr-bg: #12141c;
+  --clr-surface: #1d202c;
+  --clr-border: #343a4d;
+  --clr-text: #eef0f6;
+  --clr-text-soft: #a6acbe;
+
+  --clr-violet-soft: #2b2652;
+  --clr-teal-soft: #103a37;
+  --clr-amber-soft: #3a2d12;
+  --clr-coral-soft: #3d1f1e;
+  --clr-sky-soft: #122c3d;
+  --clr-lime-soft: #17301a;
+  --clr-pink-soft: #3a1626;
+
+  --clr-grid: #3a3f52;
+  --clr-track: #2a2e3d;
+
+  --grad-page: linear-gradient(180deg, #171a24 0%, var(--clr-bg) 45%);
+  --grad-surface: linear-gradient(160deg, #232738 0%, #191c27 100%);
+  --grad-secondary: linear-gradient(135deg, var(--clr-violet-soft) 0%, var(--clr-teal-soft) 100%);
+  --grad-hero: linear-gradient(135deg, var(--clr-violet-soft) 0%, var(--clr-teal-soft) 55%, var(--clr-amber-soft) 100%);
+
+  --shadow-s: 0 0.125rem 0.5rem rgb(0 0 0 / 0.35);
+  --shadow-m: 0 0.5rem 1.25rem rgb(0 0 0 / 0.45);
+  --shadow-l: 0 1rem 2.5rem rgb(0 0 0 / 0.55);
 }

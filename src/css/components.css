@@ -13,8 +13,9 @@
   font-weight: 700;
   cursor: pointer;
   text-decoration: none;
-  color: #fff;
+  color: var(--clr-on-accent);
   background-color: var(--clr-violet);
+  background-image: var(--grad-primary);
   transition: transform var(--speed-fast) var(--ease-pop), box-shadow var(--speed-fast);
 }
 
@@ -29,15 +30,18 @@
 
 .btn--secondary {
   background-color: var(--clr-violet-soft);
+  background-image: var(--grad-secondary);
   color: var(--clr-violet);
 }
 
 .btn--success {
   background-color: var(--clr-teal);
+  background-image: var(--grad-success);
 }
 
 .btn--danger {
   background-color: var(--clr-danger);
+  background-image: var(--grad-danger);
 }
 
 .btn--ghost {
@@ -49,6 +53,17 @@
 .btn--small {
   padding: var(--space-1) var(--space-3);
   font-size: 0.9rem;
+  min-height: 2.75rem;
+}
+
+/* Keep text-on-soft readable in the dark theme. */
+:root[data-theme='dark'] .btn--secondary,
+:root[data-theme='dark'] .btn--ghost {
+  color: #cfc9ff;
+}
+
+:root[data-theme='dark'] .btn--ghost {
+  border-color: #cfc9ff;
 }
 
 .btn:disabled {
@@ -129,7 +144,7 @@
 
 .badge--unlocked {
   border-color: var(--clr-amber);
-  background: linear-gradient(160deg, var(--clr-amber-soft), #fff);
+  background: linear-gradient(160deg, var(--clr-amber-soft), var(--clr-surface));
 }
 
 .badge--locked {
@@ -154,7 +169,7 @@
 }
 
 .tag--muted {
-  background-color: #eeeae3;
+  background-color: var(--clr-track);
   color: var(--clr-text-soft);
 }
 
@@ -204,15 +219,14 @@
   color: var(--clr-danger);
 }
 
-/* Countdown row: pegged to the top of the viewport. */
+/* Countdown row: pegged to the top-right corner of the viewport. */
 .countdown-row {
   position: fixed;
   top: var(--space-2);
-  left: 50%;
-  transform: translateX(-50%);
+  right: var(--space-3);
   z-index: 25;
   display: flex;
-  justify-content: center;
+  justify-content: flex-end;
 }
 
 /* Modal (native dialog) */
@@ -261,7 +275,7 @@
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-m);
   background-color: var(--clr-text);
-  color: #fff;
+  color: var(--clr-on-accent);
   font-weight: 700;
   box-shadow: var(--shadow-m);
   animation: toast-in var(--speed-normal) var(--ease-pop);
@@ -347,7 +361,7 @@
   width: 1.25rem;
   height: 1.25rem;
   border-radius: 50%;
-  background-color: #fff;
+  background-color: var(--clr-surface);
   box-shadow: var(--shadow-s);
   transition: translate var(--speed-fast);
 }

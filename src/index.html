@@ -7,6 +7,7 @@
   <meta name="description"
     content="GameWorld: juega a quizzes de banderas, cuadros, monumentos, memoria y muchos juegos más. Gana insignias y sube en la clasificación." />
   <title>GameWorld · Zona de juegos</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/logo.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet"
@@ -26,19 +27,53 @@
 
   <dialog class="nav-drawer" id="nav-drawer" aria-labelledby="nav-drawer-title">
     <div class="nav-drawer__head">
-      <h2 class="nav-drawer__title" id="nav-drawer-title">GameWorld</h2>
+      <h2 class="nav-drawer__title" id="nav-drawer-title">
+        <img class="nav-drawer__logo" src="/assets/logo.svg" alt="" width="32" height="32" />
+        GameWorld
+      </h2>
       <button type="button" class="nav-drawer__close" id="nav-drawer-close">
         <span aria-hidden="true">✕</span>
       </button>
     </div>
 
-    <p class="profile-chip" id="profile-chip"></p>
-
     <nav class="nav-drawer__body" aria-label="Navegación principal">
       <ul class="nav-list">
-        <li><a href="#/" data-nav="/">Inicio</a></li>
-        <li><a href="#/leaderboard" data-nav="/leaderboard">Clasificación</a></li>
-        <li><a href="#/panel" data-nav="/panel">Panel de control</a></li>
+        <li>
+          <a href="#/" data-nav="/">
+            <svg class="nav-list__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 10.5 12 3l9 7.5" />
+              <path d="M5 9.5V21h14V9.5" />
+              <path d="M9 21v-6h6v6" />
+            </svg>
+            Inicio
+          </a>
+        </li>
+        <li>
+          <a href="#/leaderboard" data-nav="/leaderboard">
+            <svg class="nav-list__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M8 21h8" />
+              <path d="M12 17v4" />
+              <path d="M7 4h10v5a5 5 0 0 1-10 0V4z" />
+              <path d="M7 6H4v2a4 4 0 0 0 4 4" />
+              <path d="M17 6h3v2a4 4 0 0 1-4 4" />
+            </svg>
+            Clasificación
+          </a>
+        </li>
+        <li>
+          <a href="#/panel" data-nav="/panel">
+            <svg class="nav-list__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 6h16M4 12h16M4 18h16" />
+              <circle cx="9" cy="6" r="2" />
+              <circle cx="15" cy="12" r="2" />
+              <circle cx="8" cy="18" r="2" />
+            </svg>
+            Panel de control
+          </a>
+        </li>
       </ul>
     </nav>
 
@@ -46,6 +81,13 @@
       <label for="drawer-difficulty">Dificultad</label>
       <select id="drawer-difficulty" class="select"></select>
     </div>
+
+    <label class="switch nav-drawer__theme">
+      <input type="checkbox" id="drawer-theme" />
+      <span>Modo oscuro</span>
+    </label>
+
+    <p class="profile-chip" id="profile-chip"></p>
   </dialog>
 
   <main id="main" tabindex="-1"></main>

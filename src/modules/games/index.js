@@ -7,6 +7,15 @@ import { mountSudoku } from './sudoku.js';
 import { mountTetris } from './tetris.js';
 import { mountInvaders } from './invaders.js';
 import { mountPuzzle } from './country-puzzle.js';
+import { mountMath } from './math.js';
+import { mountArkanoid } from './arkanoid.js';
+import { mountSnake } from './snake.js';
+import { mountMahjong } from './mahjong.js';
+import { mountWordle } from './wordle.js';
+import { mountMinesweeper } from './minesweeper.js';
+import { mountBattleship } from './battleship.js';
+import { mountPacman } from './pacman.js';
+import { mountLettersNumbers } from './letters-numbers.js';
 import * as flagsDataset from '../data/flags.js';
 import * as monumentsDataset from '../data/monuments.js';
 import * as paintingsDataset from '../data/paintings.js';
@@ -14,6 +23,8 @@ import * as figuresDataset from '../data/historical-figures.js';
 import * as languageDataset from '../data/language.js';
 import * as inventorsDataset from '../data/inventors.js';
 import * as frenchDataset from '../data/french.js';
+import * as geographyDataset from '../data/geography.js';
+import * as polysemyDataset from '../data/polysemy.js';
 
 const DATASETS = {
   flags: flagsDataset,
@@ -23,6 +34,8 @@ const DATASETS = {
   language: languageDataset,
   inventors: inventorsDataset,
   french: frenchDataset,
+  geography: geographyDataset,
+  polysemy: polysemyDataset,
 };
 
 const ENGINES = {
@@ -34,6 +47,15 @@ const ENGINES = {
   tetris: mountTetris,
   invaders: mountInvaders,
   puzzle: mountPuzzle,
+  math: mountMath,
+  arkanoid: mountArkanoid,
+  snake: mountSnake,
+  mahjong: mountMahjong,
+  wordle: mountWordle,
+  minesweeper: mountMinesweeper,
+  battleship: mountBattleship,
+  pacman: mountPacman,
+  lettersNumbers: mountLettersNumbers,
 };
 
 export function getGame(id) {

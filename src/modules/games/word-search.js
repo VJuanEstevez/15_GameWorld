@@ -26,6 +26,9 @@ export function mountWordSearch(stage, game) {
   let selectedStart = null;
   let countdown = null;
   let finished = false;
+  let dragging = false;
+  let previewCells = [];
+  let previewEnd = null;
 
   stage.innerHTML = '';
 
@@ -40,9 +43,12 @@ export function mountWordSearch(stage, game) {
   header.className = 'memory-toolbar';
   header.innerHTML = `
     <h2>Sopa de letras ${size}×${size}</h2>
-    <p class="memory-toolbar__stat" data-stat="words">🔎 Palabras: 0/${words.length}</p>
-    <a class="btn btn--small btn--ghost" href="#/">🏠 Salir</a>`;
+    <p class="memory-toolbar__stat" data-stat="words">🔎 Palabras: 0/${words.length}</p>`;
   stage.append(header);
+
+  // Side-by-side layout: grid on the left, word list as a column on the right.
+  const layout = document.createElement('div');
+  layout.className = 'wordsearch-layout';
 
   // Word list
   const wordList = document.createElement('ul');
@@ -54,7 +60,6 @@ export function mountWordSearch(stage, game) {
     item.dataset.word = word;
     wordList.append(item);
   }
-  stage.append(wordList);
 
   // Grid
   const gridEl = document.createElement('div');
@@ -70,12 +75,44 @@ export function mountWordSearch(stage, game) {
       cell.dataset.row = String(row);
       cell.dataset.col = String(col);
       cell.setAttribute('aria-label', `Fila ${row + 1}, columna ${col + 1}, letra ${grid[row][col]}`);
-      cell.addEventListener('click', () => onCellClick(cell, row, col));
+      cell.addEventListener('pointerdown', (event) => onPointerDown(event, cell, row, col));
+      // Keyboard activation (Enter/Space) has detail 0; pointer clicks are
+      // already handled by the drag/pointer flow.
+      cell.addEventListener('click', (event) => {
+        if (event.detail !== 0) return;
+        onCellClick(cell, row, col);
+      });
       gridEl.append(cell);
       cells.push(cell);
     }
   }
-  stage.append(gridEl);
+
+  gridEl.addEventListener('pointermove', (event) => {
+    if (!dragging || !selectedStart) return;
+    // Touch pointers are captured by the start cell: hit-test the coordinates.
+    const target = event.pointerType === 'touch'
+      ? document.elementFromPoint(event.clientX, event.clientY)
+      : event.target;
+    const cell = target?.closest?.('.wordsearch-cell');
+    if (!cell) return;
+    previewEnd = { cell, row: Number(cell.dataset.row), col: Number(cell.dataset.col) };
+    previewLine(previewEnd.row, previewEnd.col);
+  });
+
+  const stopDrag = () => {
+    if (!dragging) return;
+    dragging = false;
+    if (selectedStart && previewEnd) {
+      resolveLine(previewEnd.cell, previewEnd.row, previewEnd.col);
+    }
+    previewEnd = null;
+    clearPreview();
+  };
+  window.addEventListener('pointerup', stopDrag);
+  window.addEventListener('pointercancel', stopDrag);
+  window.addEventListener('blur', stopDrag);
+  layout.append(gridEl, wordList);
+  stage.append(layout);
 
   function pickWords(count) {
     const pool = HANGMAN_WORDS.filter((entry) => entry.word.length <= size).map((entry) => entry.word);
@@ -127,29 +164,72 @@ export function mountWordSearch(stage, game) {
     return { grid, placed };
   }
 
+  function onPointerDown(event, cell, row, col) {
+    if (finished || cell.classList.contains('wordsearch-cell--found')) return;
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    if (event.pointerType === 'mouse') event.preventDefault();
+
+    if (!selectedStart) {
+      setStart(cell, row, col);
+      dragging = true;
+      return;
+    }
+
+    if (selectedStart.row === row && selectedStart.col === col) {
+      clearSelection();
+      dragging = false;
+      return;
+    }
+
+    // Wait for pointerup to resolve the line (so the drag can preview it).
+    dragging = true;
+    previewEnd = { cell, row, col };
+    previewLine(row, col);
+  }
+
+  /** Keyboard path (Enter/Space on a cell). */
   function onCellClick(cell, row, col) {
     if (finished || cell.classList.contains('wordsearch-cell--found')) return;
 
     if (!selectedStart) {
-      selectedStart = { row, col, cell };
-      cell.classList.add('wordsearch-cell--selected');
-      sfx.flip();
+      setStart(cell, row, col);
       return;
     }
 
-    // Same cell: deselect.
     if (selectedStart.row === row && selectedStart.col === col) {
-      selectedStart.cell.classList.remove('wordsearch-cell--selected');
-      selectedStart = null;
+      clearSelection();
       return;
     }
 
+    resolveLine(cell, row, col);
+  }
+
+  function setStart(cell, row, col) {
+    selectedStart = { row, col, cell };
+    cell.classList.add('wordsearch-cell--selected');
+    sfx.flip();
+  }
+
+  function previewLine(row, col) {
+    clearPreview();
     const line = getLine(selectedStart.row, selectedStart.col, row, col);
+    if (!line) return;
+    previewCells = line.map((index) => cells[index]);
+    previewCells.forEach((cell) => cell.classList.add('wordsearch-cell--preview'));
+  }
+
+  function clearPreview() {
+    previewCells.forEach((cell) => cell.classList.remove('wordsearch-cell--preview'));
+    previewCells = [];
+  }
+
+  function resolveLine(cell, row, col) {
+    const line = getLine(selectedStart.row, selectedStart.col, row, col);
+    clearPreview();
     clearSelection();
     if (!line) {
       // Invalid direction: start a new selection here.
-      selectedStart = { row, col, cell };
-      cell.classList.add('wordsearch-cell--selected');
+      setStart(cell, row, col);
       return;
     }
 

@@ -2,6 +2,7 @@ import { getGameStats } from '../core/store.js';
 import { createFlipCard } from '../ui/flip-card.js';
 import { navigate } from '../core/router.js';
 import { GAMES } from '../data/games.js';
+import { isOnboardingComplete, completeOnboarding } from '../ui/onboarding.js';
 
 const COLOR_VARS = {
   coral: ['--clr-coral', '--clr-coral-soft'],
@@ -15,7 +16,15 @@ const COLOR_VARS = {
 
 export function mountHome(outlet) {
   outlet.innerHTML = `
-    <h1>Elige juego</h1>
+    <header class="home__header">
+      <h1>Elige tu juego</h1>
+      <p class="home__subtitle">${GAMES.length} juegos para aprender y divertirse. Busca, ordena y toca una tarjeta para jugar.</p>
+    </header>
+    ${!isOnboardingComplete() ? `
+    <aside class="onboarding-hint" role="status">
+      <p><strong>💡 Consejo:</strong> toca una tarjeta para ver más detalles y pulsa <strong>Jugar</strong>. ¡Hay ${GAMES.filter((g) => g.engine !== 'wip').length} juegos listos para ti!</p>
+      <button type="button" class="btn btn--small" id="onboarding-dismiss">Entendido</button>
+    </aside>` : ''}
     <div class="game-toolbar">
       <label class="field game-toolbar__search">
         <input type="search" id="game-search" class="input" placeholder="Busca un juego…" autocomplete="off">
@@ -27,12 +36,33 @@ export function mountHome(outlet) {
           <option value="name-desc">Nombre (Z-A)</option>
         </select>
       </label>
+      <label class="field game-toolbar__cols">
+        <span>Columnas: <output id="game-cols-value">4</output></span>
+        <input type="range" id="game-cols" min="1" max="6" step="1" value="4" />
+      </label>
     </div>
     <ul class="game-grid" id="game-grid"></ul>`;
 
   const grid = outlet.querySelector('#game-grid');
   const searchInput = outlet.querySelector('#game-search');
   const sortSelect = outlet.querySelector('#game-sort');
+  const colsInput = outlet.querySelector('#game-cols');
+  const colsValue = outlet.querySelector('#game-cols-value');
+
+  const applyColumns = () => {
+    grid.style.setProperty('--game-cols', colsInput.value);
+    colsValue.textContent = colsInput.value;
+  };
+  colsInput.addEventListener('input', applyColumns);
+  applyColumns();
+  const dismissBtn = outlet.querySelector('#onboarding-dismiss');
+  if (dismissBtn) {
+    dismissBtn.addEventListener('click', () => {
+      completeOnboarding();
+      const hint = outlet.querySelector('.onboarding-hint');
+      if (hint) hint.remove();
+    });
+  }
 
   function render() {
     const query = (searchInput.value || '').trim().toLowerCase();
@@ -55,10 +85,12 @@ export function mountHome(outlet) {
           : '<span class="btn btn--small game-card__play">▶ Jugar</span>'}
         </div>`;
 
+      const best = isWip ? 0 : stats.best;
       const card = createFlipCard({
         frontHtml: `
           <span class="game-card__icon" aria-hidden="true">${game.icon}</span>
           <span class="game-card__name">${game.name}</span>
+          ${!isWip && stats.played > 0 ? `<span class="game-card__best">🏆 ${best.toLocaleString('es-ES')}</span>` : ''}
           <span class="game-card__hint">${isWip ? 'Toca para ver más' : 'Toca para jugar'}</span>`,
         backHtml,
         className: 'game-card',
@@ -105,7 +137,11 @@ export function mountHome(outlet) {
     }
   }
 
-  searchInput.addEventListener('input', render);
+  let searchTimer = null;
+  searchInput.addEventListener('input', () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(render, 150);
+  });
   sortSelect.addEventListener('change', render);
   render();
 }

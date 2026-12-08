@@ -5,8 +5,12 @@ import { mountGame } from './modules/views/game.js';
 import { mountPanel } from './modules/views/panel.js';
 import { mountLeaderboard } from './modules/views/leaderboard.js';
 import { initNavDrawer } from './modules/ui/nav-drawer.js';
+import { initTheme } from './modules/ui/theme.js';
+import { maybeShowWelcome } from './modules/ui/onboarding.js';
 
 const outlet = document.getElementById('main');
+
+initTheme();
 
 registerRoute('/', mountHome);
 registerRoute('/game/:id', mountGame);
@@ -15,6 +19,9 @@ registerRoute('/leaderboard', mountLeaderboard);
 
 initRouter(outlet);
 initNavDrawer();
+
+// First-run onboarding (shown once).
+maybeShowWelcome();
 
 // Header profile chip, kept in sync with the store.
 const chip = document.getElementById('profile-chip');
